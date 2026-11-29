@@ -56,7 +56,9 @@ Hosted sign-in and order history require a PostgreSQL database and a verified em
 | --- | --- |
 | `BOO_PUBLIC_SITE_URL` | HTTPS storefront origin for email links and request validation. |
 | `BOO_COMMERCE_DATABASE_URL` | PostgreSQL connection string, preferably through a pooler. |
-| `BOO_RESEND_KEY`, `BOO_ORDER_FROM` | Transactional email API key and verified sender. |
+| `BOO_COMMERCE_DATABASE_CA` | PEM root certificate when the database provider uses its own CA. |
+| `BOO_RESEND_KEY` | Resend API key with sending permission for the verified domain. |
+| `BOO_ORDER_FROM` | Sender on that domain, e.g. `Brownie Boo! <orders@send.example.com>`. |
 | `BOO_RAZORPAY_KEY`, `BOO_RAZORPAY_SECRET` | Hosted payment link credentials. Use test credentials on a separate staging origin and database. |
 | `BOO_RAZORPAY_WEBHOOK_SECRET` | Signing secret for `POST /api/commerce/webhook`. Subscribe to `payment_link.paid`, `payment_link.cancelled` and `payment_link.expired`. |
 | `BOO_COMMERCE_OFFER` | JSON with the approved `batch` identifier, six-digit delivery `pincodes`, a `delivery` fee in paise, and `items` keyed by SKU such as `original-50`. Each item has a `price` in paise and a `stock` allocation. |

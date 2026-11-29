@@ -65,13 +65,31 @@ function localDb() {
   return db;
 }
 
-async function postgres() {
-  const pool = globalStore.booCommercePool ??= new Pool({
-    connectionString: process.env.BOO_COMMERCE_DATABASE_URL,
+function createPool() {
+  let connectionString = process.env.BOO_COMMERCE_DATABASE_URL;
+  const ca = process.env.BOO_COMMERCE_DATABASE_CA;
+  if (connectionString && ca) {
+    const url = new URL(connectionString);
+    // SSL options in the URI take precedence over the explicit TLS configuration in pg.
+    if (["sslcert", "sslkey", "sslrootcert"].some((key) => url.searchParams.has(key))) {
+      throw new Error("Use either BOO_COMMERCE_DATABASE_CA or certificate files in the database URL.");
+    }
+    url.searchParams.delete("sslmode");
+    url.searchParams.delete("ssl");
+    connectionString = url.toString();
+  }
+
+  return new Pool({
+    connectionString,
+    ssl: ca ? { ca, rejectUnauthorized: true } : undefined,
     max: 4,
     idleTimeoutMillis: 5000,
     connectionTimeoutMillis: 5000,
   });
+}
+
+async function postgres() {
+  const pool = globalStore.booCommercePool ??= createPool();
   globalStore.booCommerceSchema ??= (async () => {
     const client = await pool.connect();
     try {
