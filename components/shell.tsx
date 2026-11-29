@@ -169,7 +169,7 @@ export function Header() {
             className="home-link"
             ariaLabel="Brownie Boo! home"
           >
-            <Wordmark displayType />
+            <Wordmark displayType inlineOnDesktop />
           </SiteLink>
           <nav className="desktop-nav" aria-label="Main navigation">
             {nav.map(([href, title]) => (
@@ -198,6 +198,14 @@ export function Header() {
             <SiteLink className="head-club ink-action" href="/early-access">
               Boo Club
             </SiteLink>
+            <SiteLink
+              className="head-bag"
+              href="/cart"
+              ariaLabel={`Bag, ${count} items`}
+            >
+              <Bag withCrumb />
+              <span>{count}</span>
+            </SiteLink>
             <Link
               className="head-profile"
               href="/account"
@@ -205,19 +213,15 @@ export function Header() {
               aria-label="My account"
               aria-current={path === "/account" ? "page" : undefined}
             >
-              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                <path d="M20 3C29 2 36 9 36.5 19C37 28 30 35 20 36C10 37 3.5 30 3 20.5C2.6 10.8 9.1 3.8 20 3Z" stroke="currentColor" strokeWidth="1.55" />
-                <path d="M25.4 15.6C25.8 12.5 23.6 10.1 20.6 10.1C17.1 10.2 14.8 12.6 15 15.5C15.1 18.7 17.4 20.7 20.3 20.6C23 20.5 25.2 18.6 25.4 15.6ZM11.5 28.5C12.5 24.4 16.6 22.8 20.2 23.1C24.1 23.3 27.5 25.1 28.6 28.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 3C29 2 36 9 36.5 19C37 28 30 35 20 36C10 37 3.5 30 3 20.5C2.6 10.8 9.1 3.8 20 3Z" strokeWidth="1.55" />
+                <path d="M11.5 28.5C12.5 24.4 16.6 22.8 20.2 23.1C24.1 23.3 27.5 25.1 28.6 28.2" />
+                <g className="profile-head">
+                  <path d="M25.4 15.6C25.8 12.5 23.6 10.1 20.6 10.1C17.1 10.2 14.8 12.6 15 15.5C15.1 18.7 17.4 20.7 20.3 20.6C23 20.5 25.2 18.6 25.4 15.6Z" />
+                  <path className="profile-smile" d="M18.5 14.6v.15m3.65-.15v.15m-3.7 2.15q1.8 2 3.8 0" strokeWidth="1.04" />
+                </g>
               </svg>
             </Link>
-            <SiteLink
-              className="head-bag"
-              href="/cart"
-              ariaLabel={`Bag, ${count} items`}
-            >
-              <Bag />
-              <span>{count}</span>
-            </SiteLink>
             <button
               className="menu-button"
               onClick={showMenu}
@@ -336,7 +340,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="foot-word">
-        <Wordmark />
+        <Wordmark displayType inlineOnDesktop />
         <p className="foot-tagline">{brandTagline}</p>
       </div>
       <div className="foot-bottom">

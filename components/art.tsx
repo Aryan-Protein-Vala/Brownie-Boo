@@ -55,7 +55,7 @@ export function Arrow() {
   );
 }
 
-export function Bag() {
+export function Bag({ withCrumb = false }: { withCrumb?: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -64,13 +64,11 @@ export function Bag() {
       viewBox="0 0 24 24"
       fill="none"
     >
-      <path
-        d="M5.7 8.1 18.6 7.7 20.2 20.3Q12 21.5 3.9 20.1ZM8.8 9.8 8.6 6.5c0-4.2 6.1-4.5 6.4-.6l.2 3.6M7 13.2l-.4 3.4"
-        stroke="currentColor"
-        strokeWidth="1.55"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <g className="bag-drawing" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round">
+        <path className="bag-handle" d="M8.8 9.8 8.6 6.5c0-4.2 6.1-4.5 6.4-.6l.2 3.6" />
+        <path d="M5.7 8.1 18.6 7.7 20.2 20.3Q12 21.5 3.9 20.1ZM7 13.2l-.4 3.4" />
+      </g>
+      {withCrumb && <path className="bag-crumb" d="m19 4 1.4-1.5 1.7 1.3-1.2 1.6Z" fill="currentColor" />}
     </svg>
   );
 }
@@ -184,13 +182,21 @@ export function Boo({
   );
 }
 
-export function Wordmark({ displayType = false }: { displayType?: boolean }) {
+export function Wordmark({
+  displayType = false,
+  inlineOnDesktop = false,
+}: {
+  displayType?: boolean;
+  inlineOnDesktop?: boolean;
+}) {
   if (displayType) {
     return (
-      <span className="wordmark wordmark--display" aria-hidden="true">
-        <span className="transition-type wordmark-brownie">brownie</span>
-        <span className="transition-type wordmark-boo">boo!</span>
-        <svg viewBox="0 0 100 56" fill="none">
+      <span className={`wordmark wordmark--display${inlineOnDesktop ? " wordmark--responsive" : ""}`} aria-hidden="true">
+        <span className="wordmark-letters">
+          <span className="transition-type wordmark-brownie">brownie</span>
+          <span className="transition-type wordmark-boo">boo!</span>
+        </span>
+        <svg className="wordmark-marks" viewBox="0 0 100 56" fill="none">
           <path
             d="M9 37l5-1.7M11 43l5-.4M96 8l3-3"
             stroke="currentColor"
@@ -198,6 +204,11 @@ export function Wordmark({ displayType = false }: { displayType?: boolean }) {
             strokeLinecap="round"
           />
         </svg>
+        {inlineOnDesktop && (
+          <svg className="wordmark-marks-inline" viewBox="0 0 100 32" fill="none">
+            <path d="m0.9 18.6 2.2 1.1m-2.2 3.7 2.6-.35M95 6.35l2.25-2.75" stroke="currentColor" strokeWidth="1.05" strokeLinecap="round" />
+          </svg>
+        )}
       </span>
     );
   }

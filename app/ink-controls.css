@@ -24,7 +24,6 @@
     button.text-link,
     .bag-quantity button,
     .nav-shop,
-    .head-bag,
     .menu-button,
     .mobile-menu-top button,
     details > summary
@@ -40,7 +39,6 @@
       button.text-link,
       .bag-quantity button,
       .nav-shop,
-      .head-bag,
       .menu-button,
       .mobile-menu-top button,
       details > summary
@@ -163,11 +161,6 @@ button:disabled .ink-label {
   :is(.action, .ink-action, .bag-quantity button)::after {
     clip-path: none;
   }
-}
-
-.head-bag > svg {
-  transform: rotate(calc(-9deg * var(--sketch-open, 0)));
-  transition: transform 0.38s var(--ink-ease);
 }
 
 .builder-slots select {
