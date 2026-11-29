@@ -81,7 +81,7 @@ function Legal({ kind }: { kind: "privacy" | "terms" | "shipping" }) {
       ],
       [
         "When you place an order",
-        "We use the email from checkout for the receipt, order updates and password-free sign-in. We use the delivery details to get your order to you. The Boo Club checkbox is optional and records your choice about drop and restock emails.",
+        "We use your checkout email for receipts and order updates. If you create an account, we store your email and a password hash. We use your delivery details to get your brownies to you. The Boo Club checkbox is optional and records your choice about drop and restock emails.",
       ],
       [
         "When you write to Boo",
@@ -404,14 +404,14 @@ export default async function Info({ params }: Props) {
           }
           copy={
             commercePreview
-              ? "Test password-free sign-in and see orders from your local preview."
+              ? "Create a test account or sign in with your preview email and password."
               : commerceEnabled
-                ? "Use the email from checkout to see all your orders."
-                : "Sign-in and order history open with the shop."
+                ? "Sign in with your email and password. First time here? Make yourself at home."
+                : "Accounts are temporarily unavailable. Check back soon."
           }
           theme="lilac"
         >
-          {commerceEnabled && <CustomerOrders preview={commercePreview} />}
+          {commerceEnabled && <CustomerOrders />}
         </Page>
       );
     case "track":

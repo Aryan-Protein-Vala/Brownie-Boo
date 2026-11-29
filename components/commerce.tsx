@@ -42,6 +42,7 @@ function Field({
   type = "text",
   autoComplete,
   maxLength,
+  minLength,
   pattern,
   initial,
 }: {
@@ -50,6 +51,7 @@ function Field({
   type?: HTMLInputTypeAttribute;
   autoComplete: string;
   maxLength: number;
+  minLength?: number;
   pattern?: string;
   initial?: string;
 }) {
@@ -65,6 +67,7 @@ function Field({
           autoComplete={autoComplete}
           required
           maxLength={maxLength}
+          minLength={minLength}
           pattern={pattern}
           defaultValue={initial}
           inputMode={pattern ? "numeric" : undefined}
@@ -150,7 +153,7 @@ export function GuestCheckout({ preview, prices, delivery, identity }: {
       <h2>{preview ? "Your test order is in." : "Your order is in."}</h2>
       <OrderCard order={done.order} />
       <SiteLink className="action action-ink" href={done.tracking}>Track this order <Arrow /></SiteLink>
-      <SiteLink className="text-link" href="/account">Sign in to see all your orders <Arrow /></SiteLink>
+      <SiteLink className="text-link" href={`/account#claim=${done.tracking.split("#")[1]}`}>Save to My Orders <Arrow /></SiteLink>
     </div>
   );
   if (!items.length) return (
@@ -205,22 +208,25 @@ export function GuestCheckout({ preview, prices, delivery, identity }: {
   );
 }
 
-export function CustomerOrders({ preview }: { preview: boolean }) {
+export function CustomerOrders() {
   const [profile, setProfile] = useState<Profile | null>();
-  const [token, setToken] = useState("");
-  const [previewLink, setPreviewLink] = useState("");
+  const [claimToken, setClaimToken] = useState("");
+  const [registering, setRegistering] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let active = true;
     function readHash() {
-      setToken(new URLSearchParams(window.location.hash.slice(1)).get("sign-in") ?? "");
+      const token = new URLSearchParams(window.location.hash.slice(1)).get("claim") ?? "";
+      setClaimToken(/^[a-f0-9]{48}$/.test(token) ? token : "");
     }
     readHash();
     window.addEventListener("hashchange", readHash);
-    commerce<Profile | null>("profile").then(({ data }) => {
-      if (active) setProfile(data ?? null);
+    commerce<Profile | null>("profile").then((result) => {
+      if (!active) return;
+      setProfile(result.data ?? null);
+      if (!result.ok) setMessage(result.message ?? "");
     });
     return () => {
       active = false;
@@ -228,59 +234,78 @@ export function CustomerOrders({ preview }: { preview: boolean }) {
     };
   }, []);
 
-  async function requestLink(event: FormEvent<HTMLFormElement>) {
+  async function authenticate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
-    setPreviewLink("");
-    const email = new FormData(event.currentTarget).get("email");
-    const result = await commerce<{ previewLink?: string }>("sign-in", { email });
-    setPreviewLink(result.data?.previewLink ?? "");
+    const result = await commerce<Profile>(
+      registering ? "register" : "sign-in",
+      Object.fromEntries(new FormData(event.currentTarget)),
+    );
+    if (result.data) setProfile(result.data);
     setMessage(result.message ?? "");
     setBusy(false);
   }
 
-  async function verify() {
+  async function saveOrder() {
     setBusy(true);
-    const result = await commerce<Profile>("verify", { token });
-    if (result.data) setProfile(result.data);
-    window.history.replaceState(null, "", "/account");
-    setToken("");
-    setPreviewLink("");
+    const result = await commerce<Profile>("claim-order", { token: claimToken });
+    if (result.data) {
+      setProfile(result.data);
+      window.history.replaceState(window.history.state, "", "/account");
+      setClaimToken("");
+    }
     setMessage(result.message ?? "");
     setBusy(false);
   }
 
   async function leave() {
+    setBusy(true);
     const result = await commerce("sign-out");
     if (result.ok) {
       setProfile(null);
+      setRegistering(false);
       setMessage("You’re signed out.");
     } else setMessage(result.message ?? "");
+    setBusy(false);
   }
 
   return (
     <div className="commerce-account">
-      {token ? (
-        <ActionButton className="action action-ink" type="button" disabled={busy} onClick={verify}>Open My Orders <Arrow /></ActionButton>
-      ) : profile ? (
+      {claimToken && (
+        <div className="account-claim">
+          {profile ? (
+            <ActionButton className="action action-ink" type="button" disabled={busy} onClick={saveOrder}>Save this order to My Orders <Arrow /></ActionButton>
+          ) : <p>Sign in or create an account using the email from checkout to save this order.</p>}
+        </div>
+      )}
+      {profile ? (
         <>
           <div className="account-profile">
             <h2>My Orders</h2>
             <p>Signed in as {profile.email}</p>
-            <ActionButton className="action action-ink" type="button" onClick={leave}>Sign out</ActionButton>
+            <ActionButton className="action action-ink" type="button" disabled={busy} onClick={leave}>Sign out</ActionButton>
           </div>
           {profile.orders.length ? (
             <div className="order-history">{profile.orders.map((order) => <OrderCard key={order.code} order={order} shipping={order.shipping} />)}</div>
-          ) : <p>No orders for this email yet.</p>}
+          ) : <p>No orders saved yet. Ordered as a guest? Open your private tracking link to save it here.</p>}
         </>
       ) : profile === undefined ? <p role="status">Checking your sign-in…</p> : (
-        <form className="customer-form checkout-details" onSubmit={requestLink}>
-          <Field name="email" title="Order email" type="email" autoComplete="email" maxLength={254} />
-          <ActionButton type="submit" className="action action-ink" disabled={busy}>{busy ? "Sending…" : "Send me a sign-in link"}</ActionButton>
+        <form className="customer-form checkout-details" method="post" onSubmit={authenticate}>
+          <Field name="email" title="Email address" type="email" autoComplete="username" maxLength={254} />
+          <Field key={String(registering)} name="password" title="Password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={12} maxLength={128} />
+          {registering && <p className="form-fine">Use at least 12 characters. Save it somewhere safe.</p>}
+          <ActionButton type="submit" className="action action-ink" disabled={busy}>
+            {busy ? "One crumb of a second…" : registering ? "Create my account" : "Sign in"}
+          </ActionButton>
+          <button type="button" className="text-link" disabled={busy} onClick={() => {
+            setRegistering(!registering);
+            setMessage("");
+          }}>
+            {registering ? "Already have an account? Sign in" : "New here? Create an account"} <Arrow />
+          </button>
         </form>
       )}
       <p className="form-status" role="status">{message}</p>
-      {preview && previewLink && !token && <a className="text-link" href={previewLink}>Open the test sign-in link <Arrow /></a>}
       <SiteLink className="text-link" href="/track">Track a single order as a guest <Arrow /></SiteLink>
     </div>
   );
@@ -288,6 +313,7 @@ export function CustomerOrders({ preview }: { preview: boolean }) {
 
 export function GuestTracking() {
   const [order, setOrder] = useState<StoreOrder>();
+  const [claimToken, setClaimToken] = useState("");
   const [initialCode, setInitialCode] = useState<string>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -300,6 +326,7 @@ export function GuestTracking() {
       commerce<StoreOrder>("track", { token }).then((result) => {
         if (!active) return;
         setOrder(result.data);
+        if (result.data) setClaimToken(token);
         setMessage(result.message ?? "");
         setBusy(false);
       });
@@ -311,6 +338,7 @@ export function GuestTracking() {
     event.preventDefault();
     setBusy(true);
     setOrder(undefined);
+    setClaimToken("");
     const result = await commerce<StoreOrder>("track", Object.fromEntries(new FormData(event.currentTarget)));
     setOrder(result.data);
     setMessage(result.message ?? "");
@@ -326,6 +354,9 @@ export function GuestTracking() {
         <p className="form-status" role="status">{message}</p>
       </form>
       {order && <OrderCard order={order} />}
+      {order && claimToken && (
+        <SiteLink className="text-link" href={`/account#claim=${claimToken}`}>Save to My Orders <Arrow /></SiteLink>
+      )}
     </>
   );
 }

@@ -100,11 +100,16 @@
 
 .checkout-summary .text-link,
 .commerce-account > .text-link,
+.commerce-account form > .text-link,
 .commerce-confirmation .text-link {
   display: flex;
   width: fit-content;
   max-width: 100%;
   margin-top: 1rem;
+}
+
+.account-claim {
+  margin-bottom: 1.2rem;
 }
 
 .order-history {

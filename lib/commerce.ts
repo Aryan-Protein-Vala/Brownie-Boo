@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { checkoutOffer, commerceHosted, commerceOrigin, commercePreview, paidCheckoutEnabled } from "./commerce-config";
 import { query, reserveOrder } from "./commerce-db";
 import type { CheckoutIdentity, CheckoutOutcome, OrderLine, ShippingDetails, StoreOrder } from "./commerce-types";
@@ -11,6 +11,16 @@ const tokenPattern = /^[a-f0-9]{48}$/;
 const orderPattern = /^BOO-[A-F0-9]{20}$/;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const token = () => randomBytes(24).toString("hex");
+const sessionHash = (value: string) => hash(`password-session:${value}`);
+
+function derivePassword(password: string, salt: string) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scrypt(password, salt, 64, { N: 32_768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }, (error, digest) => {
+      if (error) reject(error);
+      else resolve(digest);
+    });
+  });
+}
 
 type OrderRow = {
   code: string;
@@ -70,51 +80,45 @@ async function sendMail(to: string, subject: string, text: string, key: string) 
   if (!response.ok) throw new PreviewError("Email delivery is busy. Please try again.", 503);
 }
 
-export async function startSignIn(value: unknown) {
-  const email = asEmail(value);
-  await rateLimit(`signin:${email}`, 4, 15);
-  const secret = token();
-  const digest = hash(secret);
+export async function authenticateCustomer(body: Record<string, unknown>, create: boolean, existing?: string) {
+  const email = asEmail(body.email);
+  const password = body.password;
+  if (typeof password !== "string" || password.length < 12 || password.length > 128)
+    throw new PreviewError("Use a password with 12 to 128 characters.");
+  await rateLimit(`password:${email}`, 10, 15);
+  if (create) {
+    const salt = randomBytes(16).toString("hex");
+    const digest = await derivePassword(password, salt);
+    const [customer] = await query(
+      "INSERT INTO boo_customers (email, password_hash) VALUES (?, ?) ON CONFLICT (email) DO NOTHING RETURNING email",
+      [email, `${salt}:${digest.toString("hex")}`],
+    );
+    if (!customer) throw new PreviewError("There’s already an account for this email. Try signing in.", 409);
+  } else {
+    const [customer] = await query<{ password_hash: string }>("SELECT password_hash FROM boo_customers WHERE email = ?", [email]);
+    const [salt, expected] = customer?.password_hash.split(":") ?? ["0".repeat(32), "0".repeat(128)];
+    const digest = await derivePassword(password, salt);
+    if (!timingSafeEqual(Buffer.from(expected, "hex"), digest) || !customer)
+      throw new PreviewError("That email and password didn’t match.", 401);
+  }
   const now = Date.now();
-  await query("DELETE FROM boo_signins WHERE expires_at <= ?", [now]);
-  await query("INSERT INTO boo_signins VALUES (?, ?, ?)", [digest, email, now + 15 * 60_000]);
-  const path = `/account#sign-in=${secret}`;
-  if (commercePreview) return { previewLink: path };
-  await sendMail(
-    email,
-    "Your Brownie Boo! sign-in link",
-    `Open this link to see your orders. It expires in 15 minutes.\n\n${commerceOrigin}${path}\n\nIf you didn’t ask for this link, you can ignore this email.`,
-    `boo-signin/${digest}`,
-  );
-  return {};
-}
-
-export async function finishSignIn(value: unknown, existing?: string) {
-  if (typeof value !== "string" || !tokenPattern.test(value))
-    throw new PreviewError("Request a fresh sign-in link.");
-  const now = Date.now();
-  const [result] = await query<{ email: string }>(
-    "DELETE FROM boo_signins WHERE hash = ? AND expires_at > ? RETURNING email",
-    [hash(value), now],
-  );
-  if (!result) throw new PreviewError("That sign-in link expired or was already used. Request a fresh one.", 401);
-  await signOut(existing);
   await query("DELETE FROM boo_customer_sessions WHERE expires_at <= ?", [now]);
   const session = token();
-  await query("INSERT INTO boo_customer_sessions VALUES (?, ?, ?)", [hash(session), result.email, now + sessionAge * 1000]);
+  await query("INSERT INTO boo_customer_sessions VALUES (?, ?, ?)", [sessionHash(session), email, now + sessionAge * 1000]);
+  await signOut(existing);
   return session;
 }
 
 export async function signOut(session?: string) {
   if (session && tokenPattern.test(session))
-    await query("DELETE FROM boo_customer_sessions WHERE hash = ?", [hash(session)]);
+    await query("DELETE FROM boo_customer_sessions WHERE hash = ?", [sessionHash(session)]);
 }
 
-async function verifiedEmail(session?: string) {
+async function accountEmail(session?: string) {
   if (!session || !tokenPattern.test(session)) return null;
   const [profile] = await query<{ email: string }>(
-    "SELECT email FROM boo_customer_sessions WHERE hash = ? AND expires_at > ?",
-    [hash(session), Date.now()],
+    "SELECT s.email FROM boo_customer_sessions s JOIN boo_customers c ON s.email = c.email WHERE s.hash = ? AND s.expires_at > ?",
+    [sessionHash(session), Date.now()],
   );
   return profile?.email ?? null;
 }
@@ -126,12 +130,13 @@ function readShipping(row: { delivery: string }): ShippingDetails | null {
   return name && address && city && state && pin && phone ? { name, address, city, state, pin, phone } : null;
 }
 
-const completedOrders = "WHERE email = ? AND status NOT IN ('awaiting-payment', 'expired', 'cancelled') ORDER BY created_at DESC";
+const completedOrders = `FROM boo_orders o JOIN boo_order_claims c ON o.code = c.code
+  WHERE c.email = ? AND o.status NOT IN ('awaiting-payment', 'expired', 'cancelled') ORDER BY o.created_at DESC`;
 
 export async function orderHistory(session?: string) {
-  const email = await verifiedEmail(session);
+  const email = await accountEmail(session);
   if (!email) return null;
-  const orders = await query<OrderRow>(`SELECT * FROM boo_orders ${completedOrders}`, [email]);
+  const orders = await query<OrderRow>(`SELECT o.* ${completedOrders}`, [email]);
   return {
     email,
     orders: orders.map((order) => ({ ...viewOrder(order), shipping: readShipping(order) })),
@@ -139,10 +144,22 @@ export async function orderHistory(session?: string) {
 }
 
 export async function checkoutIdentity(session?: string): Promise<CheckoutIdentity | null> {
-  const email = await verifiedEmail(session);
+  const email = await accountEmail(session);
   if (!email) return null;
-  const [recent] = await query<{ delivery: string }>(`SELECT delivery FROM boo_orders ${completedOrders} LIMIT 1`, [email]);
+  const [recent] = await query<{ delivery: string }>(`SELECT o.delivery ${completedOrders} LIMIT 1`, [email]);
   return { email, shipping: recent ? readShipping(recent) : null };
+}
+
+export async function claimOrder(value: unknown, session?: string) {
+  const email = await accountEmail(session);
+  if (!email) throw new PreviewError("Sign in to save your order.", 401);
+  if (typeof value !== "string" || !tokenPattern.test(value))
+    throw new PreviewError("Open the private tracking link from your order confirmation.");
+  const [order] = await query<{ code: string }>(
+    "SELECT code FROM boo_orders WHERE access_token = ? AND email = ?", [value, email],
+  );
+  if (!order) throw new PreviewError("We couldn’t match that link to your account email. Use the email from checkout.", 404);
+  await query("INSERT INTO boo_order_claims (code, email) VALUES (?, ?) ON CONFLICT (code) DO NOTHING", [order.code, email]);
 }
 
 export async function findOrder(body: Record<string, unknown>) {
@@ -243,10 +260,11 @@ async function openPayment(row: OrderRow) {
   return payment.short_url;
 }
 
-export async function makeOrder(body: Record<string, unknown>): Promise<CheckoutOutcome> {
+export async function makeOrder(body: Record<string, unknown>, session?: string): Promise<CheckoutOutcome> {
   if (!commercePreview && !paidCheckoutEnabled)
     throw new PreviewError("Paid ordering opens with the first batch.", 403);
   const email = asEmail(body.email);
+  const customerEmail = await accountEmail(session);
   const key = asText(body.key, 36);
   if (!/^[a-f0-9-]{36}$/.test(key)) throw new PreviewError("Reload checkout and try again.");
   const lines = orderLines(body.items);
@@ -288,7 +306,11 @@ export async function makeOrder(body: Record<string, unknown>): Promise<Checkout
       ON CONFLICT(checkout_key) DO NOTHING RETURNING *`,
       [`BOO-${randomBytes(10).toString("hex").toUpperCase()}`, key, requestHash, token(), batch, email,
         JSON.stringify(delivery), JSON.stringify(lines), optIn, total, commercePreview ? "preview" : "awaiting-payment", Date.now()]);
-    if (created) return created;
+    if (created) {
+      if (customerEmail === email)
+        await run("INSERT INTO boo_order_claims (code, email) VALUES (?, ?)", [created.code, email]);
+      return created;
+    }
     const [concurrent] = await run<OrderRow>("SELECT * FROM boo_orders WHERE checkout_key = ?", [key]);
     if (!concurrent || concurrent.request_hash !== requestHash)
       throw new PreviewError("Your checkout details changed. Start a fresh checkout.", 409);
@@ -331,7 +353,7 @@ export async function receivePayment(raw: string, signature: string | null) {
     WHERE code = ? AND (payment_link = ? OR payment_link IS NULL)
       AND status IN ('awaiting-payment', 'paid', 'shipped', 'delivered')
     RETURNING *`, [link.id, row.code, link.id]);
-  if (!settled || settled.receipt_at) return;
+  if (!settled || settled.receipt_at || !process.env.BOO_RESEND_KEY || !process.env.BOO_ORDER_FROM) return;
   const receipt = viewOrder(settled);
   const delivery = receipt.total - receipt.lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
   const format = (paise: number) => `₹${(paise / 100).toFixed(2)}`;

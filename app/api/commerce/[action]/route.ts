@@ -1,16 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { commerceEnabled, commerceOrigin, commercePreview } from "../../../../lib/commerce-config";
 import {
+  authenticateCustomer,
+  claimOrder,
   commerceCookie,
   findOrder,
-  finishSignIn,
   makeOrder,
   orderHistory,
   rateLimit,
   receivePayment,
   sessionAge,
   signOut,
-  startSignIn,
 } from "../../../../lib/commerce";
 import { asObject, PreviewError } from "../../../../lib/local-store";
 
@@ -49,7 +49,7 @@ async function rawBody(request: NextRequest, limit: number) {
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ action: string }> }) {
   try {
-    if (!commerceEnabled) throw new PreviewError("Orders and sign-in open with the shop.", 403);
+    if (!commerceEnabled) throw new PreviewError("Accounts are temporarily unavailable.", 503);
     const { action } = await params;
     if (action === "webhook") {
       await receivePayment(await rawBody(request, 128_000), request.headers.get("x-razorpay-signature"));
@@ -57,18 +57,18 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     }
     if (!trusted(request)) throw new PreviewError("Open this request from the Brownie Boo! storefront.", 403);
     if (request.headers.get("content-type")?.split(";")[0] !== "application/json")
-      throw new PreviewError("Send the checkout details as JSON.", 415);
+      throw new PreviewError("Send the details as JSON.", 415);
     const body = asObject(JSON.parse(await rawBody(request, 16_000)));
     const session = request.cookies.get(commerceCookie)?.value;
     const client = commercePreview ? "local" : request.headers.get("x-vercel-forwarded-for") ?? "unknown";
-    if (action === "sign-in" || action === "track" || action === "order")
+    if (action === "track" || action === "order" || action === "claim-order")
       await rateLimit(`${action}:${client}`, 30, 10);
     switch (action) {
-      case "sign-in":
-        return response(await startSignIn(body.email), commercePreview ? "Your test sign-in link is ready." : "Your sign-in link is on its way.");
-      case "verify": {
-        const value = await finishSignIn(body.token, session);
-        const result = response(await orderHistory(value));
+      case "register":
+      case "sign-in": {
+        await rateLimit(`account:${client}`, 30, 10);
+        const value = await authenticateCustomer(body, action === "register", session);
+        const result = response(await orderHistory(value), action === "register" ? "You’re in. Welcome to Boo." : undefined);
         result.cookies.set(commerceCookie, value, {
           path: "/", httpOnly: true, sameSite: "lax", secure: !commercePreview, maxAge: sessionAge,
         });
@@ -76,6 +76,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       }
       case "profile":
         return response(await orderHistory(session));
+      case "claim-order":
+        await claimOrder(body.token, session);
+        return response(await orderHistory(session), "Saved to My Orders.");
       case "sign-out": {
         await signOut(session);
         const result = response();
@@ -83,7 +86,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         return result;
       }
       case "order":
-        return response(await makeOrder(body));
+        return response(await makeOrder(body, session));
       case "track":
         return response(await findOrder(body));
       default:

@@ -8,8 +8,8 @@ type Value = string | number | null;
 type Query = <T = Record<string, Value>>(sql: string, params?: Value[]) => Promise<T[]>;
 
 const schema = `
-  CREATE TABLE IF NOT EXISTS boo_signins (
-    hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at BIGINT NOT NULL
+  CREATE TABLE IF NOT EXISTS boo_customers (
+    email TEXT PRIMARY KEY, password_hash TEXT NOT NULL
   );
   CREATE TABLE IF NOT EXISTS boo_customer_sessions (
     hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at BIGINT NOT NULL
@@ -25,23 +25,29 @@ const schema = `
     payment_link TEXT UNIQUE, payment_url TEXT, receipt_at BIGINT,
     tracking_url TEXT
   );
+  CREATE TABLE IF NOT EXISTS boo_order_claims (
+    code TEXT PRIMARY KEY REFERENCES boo_orders(code) ON DELETE CASCADE,
+    email TEXT NOT NULL REFERENCES boo_customers(email) ON DELETE CASCADE
+  );
   CREATE INDEX IF NOT EXISTS boo_orders_by_email ON boo_orders(email, created_at);
   CREATE INDEX IF NOT EXISTS boo_orders_by_batch ON boo_orders(batch, status);
+  CREATE INDEX IF NOT EXISTS boo_order_claims_by_email ON boo_order_claims(email);
 `;
 
 const protectTables = `
-  ALTER TABLE boo_signins ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE boo_customers ENABLE ROW LEVEL SECURITY;
   ALTER TABLE boo_customer_sessions ENABLE ROW LEVEL SECURITY;
   ALTER TABLE boo_commerce_limits ENABLE ROW LEVEL SECURITY;
   ALTER TABLE boo_orders ENABLE ROW LEVEL SECURITY;
-  REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM PUBLIC;
+  ALTER TABLE boo_order_claims ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON boo_customers, boo_customer_sessions, boo_commerce_limits, boo_orders, boo_order_claims FROM PUBLIC;
   DO $$
   BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
-      REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM anon;
+      REVOKE ALL ON boo_customers, boo_customer_sessions, boo_commerce_limits, boo_orders, boo_order_claims FROM anon;
     END IF;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-      REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM authenticated;
+      REVOKE ALL ON boo_customers, boo_customer_sessions, boo_commerce_limits, boo_orders, boo_order_claims FROM authenticated;
     END IF;
   END $$;
 `;
@@ -59,7 +65,7 @@ function localDb() {
   const filename = join(directory, "commerce.sqlite");
   closeSync(openSync(filename, "a", 0o600));
   const db = new DatabaseSync(filename);
-  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 4000;");
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 4000; PRAGMA foreign_keys = ON;");
   db.exec(schema);
   globalStore.booCommerceSqlite = db;
   return db;

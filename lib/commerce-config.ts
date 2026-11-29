@@ -46,15 +46,15 @@ export const commerceOrigin = publicOrigin();
 export const checkoutOffer = loadOffer();
 export const commerceHosted = Boolean(
   commerceOrigin &&
-  process.env.BOO_COMMERCE_DATABASE_URL &&
-  process.env.BOO_RESEND_KEY &&
-  process.env.BOO_ORDER_FROM,
+  process.env.BOO_COMMERCE_DATABASE_URL,
 );
 export const commercePreview = hasLocalServices && !commerceHosted;
 export const commerceEnabled = commercePreview || commerceHosted;
 export const paidCheckoutEnabled = Boolean(
   commerceHosted &&
   checkoutOffer &&
+  process.env.BOO_RESEND_KEY &&
+  process.env.BOO_ORDER_FROM &&
   process.env.BOO_PAID_ORDERS === "1" &&
   process.env.BOO_RAZORPAY_KEY &&
   process.env.BOO_RAZORPAY_SECRET &&

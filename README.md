@@ -48,9 +48,9 @@ The local staff view manages nine draft SKUs, batch allocations, discount codes,
 
 ### Guest checkout and My Orders
 
-In the loopback preview, put a brownie in the bag, open `/checkout`, and place a test order with test contact and delivery details. The confirmation includes a private guest tracking link. Open `/account` with the same email and use the displayed test sign-in link to see the order and its delivery details. A later checkout prefills that verified email and the last delivery address. Guest tracking omits the address and phone number. Test orders use `.local/commerce.sqlite` (or the configured preview data directory). This flow creates no payments or shipments and sends no external email.
+In the loopback preview, put a brownie in the bag, open `/checkout`, and place a test order with test contact and delivery details. Select **Save to My Orders** from the confirmation or the private tracking link. Create an account with the checkout email and a password, then save the order. A later checkout prefills the account email and the last saved delivery address. Orders placed while signed in attach automatically when checkout uses the account email. Guest tracking omits the address and phone number. Test orders use `.local/commerce.sqlite` (or the configured preview data directory). This flow creates no payments or shipments and sends no external email.
 
-Hosted sign-in and order history require a PostgreSQL database and a verified email sender. Store the secrets in the hosting environment. For Supabase, use the project's PostgreSQL pooler connection string as `BOO_COMMERCE_DATABASE_URL`. The server owns its `boo_*` tables and creates them on first use with Row Level Security and no direct browser grants. No Supabase client API key is needed.
+Hosted password accounts and order history require PostgreSQL. A verified email sender is required for paid checkout receipts. Passwords are hashed and guests prove access to a past order with its private tracking link before adding it to an account. Store secrets in the hosting environment. For Supabase, use the project's PostgreSQL pooler connection string as `BOO_COMMERCE_DATABASE_URL`. The server owns its `boo_*` tables and creates them on first use with Row Level Security and no direct browser grants. No Supabase client API key is needed.
 
 | Setting | Purpose |
 | --- | --- |
