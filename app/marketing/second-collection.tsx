@@ -1,4 +1,4 @@
-import { Boo, Spark, Wordmark } from "../../components/art";
+import { Boo, Wordmark } from "../../components/art";
 import { slideUrl } from "./campaigns";
 import { Carousel, DownloadMark } from "./carousel";
 import s from "./second-collection.module.css";
@@ -108,7 +108,6 @@ function Art({ campaign, index }: { campaign: Campaign; index: number }) {
             <div className={s.panel}>
               <div className={s.speech}><strong>{heading}</strong><p>{line}</p></div>
               {index === 1 ? <img src="/art/drop-1120.webp" alt="" loading="lazy" /> : <Boo expression={index === 0 ? "suspicious" : "gasp"} />}
-              <Spark />
             </div>
             <div className={s.comicBottom}><Wordmark /><span>@browniebooclub</span></div>
           </>

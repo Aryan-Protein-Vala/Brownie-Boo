@@ -169,7 +169,7 @@ export function Header() {
             className="home-link"
             ariaLabel="Brownie Boo! home"
           >
-            <Wordmark displayType inlineOnDesktop />
+            <Wordmark displayType />
           </SiteLink>
           <nav className="desktop-nav" aria-label="Main navigation">
             {nav.map(([href, title]) => (

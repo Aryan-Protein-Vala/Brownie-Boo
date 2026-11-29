@@ -1,4 +1,4 @@
-import { Boo, Spark, Wordmark } from "../../components/art";
+import { Boo, Wordmark } from "../../components/art";
 import { campaigns, slideUrl } from "./campaigns";
 import styles from "./marketing.module.css";
 
@@ -54,7 +54,7 @@ export function PostArt({
             {prop.lines.map((line) => <strong key={line}>{line}</strong>)}
             {prop.stamp && <em>{prop.stamp}</em>}
           </div>
-          {photo ? <Spark className={styles.artSpark} /> : <Boo expression={boo ?? (final ? "wink" : "smile")} className={styles.artBoo} />}
+          {!photo && <Boo expression={boo ?? (final ? "wink" : "smile")} className={styles.artBoo} />}
         </div>
         <div className={styles.artBottom}>
           <Wordmark />

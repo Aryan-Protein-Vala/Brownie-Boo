@@ -810,14 +810,6 @@ textarea:focus-visible {
   background: #240c1bc7;
   border-radius: 99px;
 }
-.texture-spark {
-  position: absolute;
-  width: clamp(32px, 5vw, 68px);
-  right: var(--gutter);
-  bottom: 12%;
-  opacity: 0.9;
-  transform: rotate(calc(var(--camera) * 32deg));
-}
 .box-feature {
   display: grid;
   grid-template-columns: 0.93fr 1fr;
@@ -852,14 +844,6 @@ textarea:focus-visible {
   width: 100%;
   height: auto;
   box-shadow: 0 15px 45px #350f2a21;
-}
-.box-visual svg {
-  position: absolute;
-  top: -26px;
-  right: -29px;
-  color: var(--paper);
-  width: clamp(48px, 7vw, 108px);
-  transform: rotate(-22deg);
 }
 .story-feature {
   background: var(--paper);
@@ -1948,9 +1932,6 @@ textarea:focus-visible {
   .texture-half img {
     object-position: 48% center;
   }
-  .texture-spark {
-    bottom: 15%;
-  }
   .texture-caption {
     font-size: 0.85rem;
   }
@@ -1969,10 +1950,6 @@ textarea:focus-visible {
   .box-visual {
     width: 86%;
     justify-self: center;
-  }
-  .box-visual svg {
-    right: -15px;
-    top: -19px;
   }
   .story-feature {
     padding-top: 4rem;
@@ -2224,7 +2201,6 @@ textarea:focus-visible {
   }
   .hero-photo img,
   .texture-photo,
-  .texture-spark,
   .texture .drips {
     transform: none;
   }

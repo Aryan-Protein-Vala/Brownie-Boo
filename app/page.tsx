@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { JsonLd } from "../components/json-ld";
-import { Arrow, BiteEdge, Drips, DropMeltMask, Spark } from "../components/art";
+import { Arrow, BiteEdge, Drips, DropMeltMask } from "../components/art";
 import { CommunityReels } from "../components/community-reels";
 import { ExpressiveBoo } from "../components/expressive-boo";
 import { Waitlist } from "../components/forms";
@@ -126,7 +126,6 @@ export default async function Home({
               className="wrapper-fold wrapper-fold-bottom"
               aria-hidden="true"
             />
-            <Spark />
           </figure>
         </section>
       </div>

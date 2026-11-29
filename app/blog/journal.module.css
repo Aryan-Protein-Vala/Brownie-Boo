@@ -4,8 +4,7 @@
 .masthead h1 { font-size:clamp(4rem,11.3vw,11rem); letter-spacing:-.066em; margin:.88rem 0 1.2rem; }
 .masthead p:not(:first-child) { font-size:clamp(1rem,1.8vw,1.46rem); max-width:29rem; }
 .sticker { width:clamp(125px,19vw,260px); aspect-ratio:1; position:relative; display:grid; place-items:center; background:#e9d9f6; border:2px solid var(--ink); border-radius:48% 52% 49% 51%; box-shadow:5px 7px var(--ink); transform:rotate(10deg); }
-.sticker svg:first-child { width:91%; }
-.sticker svg:last-child { position:absolute; width:19%; color:#7e2957; top:3%; right:-5%; }
+.sticker > svg { width:91%; }
 .index { max-width:1600px; margin:auto; padding:clamp(2rem,5.5vw,5.5rem) var(--gutter); }
 .lead { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); border:1px solid #300f275c; background:#f4e6fa; align-items:stretch; }
 .lead figure { position:relative; min-height:23rem; background:#391931; }
@@ -14,9 +13,8 @@
 .leadCopy { padding:clamp(1.3rem,4.8vw,5rem); align-self:center; }
 .lead h2 { font-size:clamp(2.55rem,5.1vw,5rem); margin:.75rem 0 1rem; letter-spacing:-.055em; text-wrap:balance; }
 .leadCopy :global(.action) { margin-top:1.4rem; }
-.indexTitle { display:flex; align-items:center; justify-content:space-between; margin:clamp(2.8rem,6vw,6rem) 0 0; padding-bottom:1rem; border-bottom:1px solid #300f2759; }
-.indexTitle h2, .related h2 { font-size:clamp(3rem,5vw,5.25rem); letter-spacing:-.05em; }
-.indexTitle svg, .related svg { width:2rem; color:#842751; }
+.indexTitle { margin:clamp(2.8rem,6vw,6rem) 0 0; padding-bottom:1rem; border-bottom:1px solid #300f2759; }
+.indexTitle, .related h2 { font-size:clamp(3rem,5vw,5.25rem); letter-spacing:-.05em; }
 .storyList { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.3rem,3vw,3rem); margin-top:1.55rem; }
 .storyCard { border-bottom:1px solid #300f2759; padding-bottom:1.25rem; }
 .storyCard img { width:100%; aspect-ratio:3/2; height:auto; object-fit:cover; background:#e9d9f6; }
@@ -49,7 +47,6 @@
 .margin li, .sources li, .related li { margin:.53rem 0; }
 .margin a, .sources a, .related a { text-decoration:underline; text-underline-offset:.2em; }
 .related { padding:clamp(2rem,5.5vw,5.5rem) var(--gutter); background:#e9d9f6; display:grid; grid-template-columns:1fr 1fr; gap:1.3rem; align-items:center; }
-.related > div { display:flex; align-items:center; gap:1rem; }
 .related li { font-size:1.07rem; }
 @media (max-width:760px) {
   .mastheadInner { grid-template-columns:minmax(0,1fr) auto; gap:.6rem; }

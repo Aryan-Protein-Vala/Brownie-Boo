@@ -81,9 +81,8 @@
 .speech::before { content:""; position:absolute; top:100%; left:12%; width:10cqw; height:7cqw; background:#38102c; clip-path:polygon(0 0,100% 0,0 100%); }
 .speech strong { font-size:9.2cqw; line-height:.91; display:block; letter-spacing:-.055em; }
 .speech p { margin-top:2cqw; font-size:4.12cqw; line-height:1.1; font-weight:700; }
-.panel > svg:first-of-type { position:absolute; width:69%; right:1.5%; bottom:1%; transform:rotate(-10deg); filter:drop-shadow(.55cqw .55cqw #fff2f8); }
+.panel > svg { position:absolute; width:69%; right:1.5%; bottom:1%; transform:rotate(-10deg); filter:drop-shadow(.55cqw .55cqw #fff2f8); }
 .panel > img { position:absolute; bottom:0; height:55%; width:100%; object-fit:cover; }
-.panel > svg:last-child { position:absolute; bottom:10%; left:8%; width:12%; color:#8e285b; }
 .comicBottom :global(.wordmark) { width:16cqw; }
 .comicBottom { font-size:2.75cqw; letter-spacing:0; }
 

@@ -1,5 +1,5 @@
 import { publicMetadata } from "../../lib/search";
-import { Boo, Spark } from "../../components/art";
+import { Boo } from "../../components/art";
 import { ActionLabel } from "../../components/action";
 import { SiteLink } from "../../components/shell";
 import { artHeight, artWidth, campaignPack, campaigns, slideUrl } from "./campaigns";
@@ -23,7 +23,7 @@ export default function MarketingPage() {
       <section className={styles.hero} aria-labelledby="marketing-title">
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}><Spark /> Apple-to-Orange Marketing</p>
+            <p className={styles.eyebrow}>Apple-to-Orange Marketing</p>
             <h1 id="marketing-title">
               <span>Everyday drama.</span>
               <em>Chocolate<br className={styles.heroBreak} /> plot twist.</em>
@@ -109,7 +109,6 @@ export default function MarketingPage() {
       <SecondCollection />
 
       <section className={styles.club} aria-labelledby="marketing-club">
-        <Spark className={styles.clubSpark} />
         <div>
           <p className="tag">The Boo Club</p>
           <h2 id="marketing-club">Here for <em>the brownie?</em></h2>

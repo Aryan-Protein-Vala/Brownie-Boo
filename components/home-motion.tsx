@@ -4,7 +4,7 @@ import { ActionButton } from "./action";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { brandTagline } from "../lib/brand";
 import { art, products, variants } from "../lib/catalogue";
-import { Arrow, Drips, FamilySeam, ScrollStamp, Spark } from "./art";
+import { Arrow, Drips, FamilySeam, ScrollStamp } from "./art";
 import { SiteLink } from "./shell";
 import { request } from "./store";
 import { scrollToScene } from "./smooth-scroll";
@@ -366,7 +366,6 @@ export function Texture() {
             {open ? "Close it up" : "Break it open"}
           </ActionButton>
         </div>
-        <Spark className="texture-spark" />
         <p className="texture-caption" aria-live="polite">
           {open
             ? "All crags, crumbs and chocolate."

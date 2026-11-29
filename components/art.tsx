@@ -1,4 +1,4 @@
-import type { ReactNode, SVGProps } from "react";
+import type { ReactNode } from "react";
 import { runnerLegPath, runnerLegStroke } from "../lib/brownie-run";
 import { wordmarkPaths } from "../lib/wordmark";
 import { BooFace, type BooExpression } from "./boo-face";
@@ -69,17 +69,6 @@ export function Bag({ withCrumb = false }: { withCrumb?: boolean }) {
         <path d="M5.7 8.1 18.6 7.7 20.2 20.3Q12 21.5 3.9 20.1ZM7 13.2l-.4 3.4" />
       </g>
       {withCrumb && <path className="bag-crumb" d="m19 4 1.4-1.5 1.7 1.3-1.2 1.6Z" fill="currentColor" />}
-    </svg>
-  );
-}
-
-export function Spark(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 70 70" fill="none" {...props}>
-      <path
-        d="M34 2C31 22 30 29 4 36c23 1 29 9 33 31 3-20 9-27 29-33-22-2-27-11-32-32Z"
-        fill="currentColor"
-      />
     </svg>
   );
 }

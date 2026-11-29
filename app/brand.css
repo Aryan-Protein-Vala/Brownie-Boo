@@ -98,6 +98,10 @@
   border-radius: 999px;
 }
 
+.head-bag > svg {
+  overflow: visible;
+}
+
 .site-header .head-profile {
   min-width: 44px;
   min-height: 44px;
@@ -654,10 +658,6 @@
 }
 
 @media (min-width: 961px) {
-  .home-link .wordmark--responsive {
-    width: clamp(154px, 15.7vw, 218px);
-  }
-
   .foot-word .wordmark--responsive {
     width: min(86%, 60rem);
   }

@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import { Spark } from "../../../components/art";
 import { JsonLd } from "../../../components/json-ld";
 import { SiteLink } from "../../../components/shell";
 import { findStory, journalAuthor, journalDate, journalName, stories, storyPath } from "../../../lib/journal";
@@ -99,7 +98,7 @@ export default async function StoryPage({ params }: Props) {
         </div>
       </div>
       <section className={s.related} aria-labelledby="related-stories">
-        <div><Spark /><h2 id="related-stories">Still <em>hungry?</em></h2></div>
+        <h2 id="related-stories">Still <em>hungry?</em></h2>
         <ul>{links.map(({ label, href }) => <li key={href}><SiteLink href={href}>{label}</SiteLink></li>)}</ul>
       </section>
     </article>

@@ -1,4 +1,4 @@
-import { Boo, Spark } from "../../components/art";
+import { Boo } from "../../components/art";
 import { SiteLink } from "../../components/shell";
 import { journalDescription, journalName, stories, storyPath } from "../../lib/journal";
 import { publicMetadata } from "../../lib/search";
@@ -22,7 +22,7 @@ export default function BlogPage() {
             <h1>The Crumb <em>Files.</em></h1>
             <p>For the people who ask what’s in the brownie halfway through eating it.</p>
           </div>
-          <div className={s.sticker} aria-hidden="true"><Boo expression="wink" /><Spark /></div>
+          <div className={s.sticker} aria-hidden="true"><Boo expression="wink" /></div>
         </div>
       </header>
       <section className={s.index} aria-label={journalName}>
@@ -38,7 +38,7 @@ export default function BlogPage() {
             <SiteLink className="action action-ink" href={storyPath(feature.slug)} ariaLabel={`Read ${feature.title}`}>Read the story</SiteLink>
           </div>
         </article>
-        <div className={s.indexTitle}><h2>More <em>crumbs.</em></h2><Spark /></div>
+        <h2 className={s.indexTitle}>More <em>crumbs.</em></h2>
         <div className={s.storyList}>
           {others.map((story) => (
             <article className={s.storyCard} key={story.slug}>

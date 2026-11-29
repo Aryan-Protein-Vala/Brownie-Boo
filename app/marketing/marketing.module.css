@@ -25,18 +25,10 @@
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: .62rem;
   font-size: .85rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: .1em;
-}
-
-.eyebrow svg {
-  width: 1.1rem;
-  color: #822b58;
 }
 
 .hero h1 {
@@ -397,7 +389,6 @@
 }
 
 .club {
-  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -405,19 +396,6 @@
   padding-block: clamp(2.7rem, 6vw, 6rem) clamp(3.8rem, 7vw, 7rem);
   padding-inline: max(var(--gutter), calc((100% - 1600px) / 2 + var(--gutter)));
   background: var(--lilac);
-}
-
-.club > div,
-.club > a {
-  z-index: 1;
-}
-
-.clubSpark {
-  position: absolute;
-  width: clamp(3rem, 10vw, 10rem);
-  right: 34%;
-  top: 20%;
-  color: #cfaddf;
 }
 
 /* Each post is authored at the size of its own 4:5 canvas. */
@@ -600,15 +578,6 @@
   bottom: 8cqw;
   transform: rotate(10deg);
   filter: drop-shadow(0 .5cqw 0 #fff1f7) drop-shadow(0 -.5cqw 0 #fff1f7);
-}
-
-.artSpark {
-  position: absolute;
-  width: 9cqw;
-  right: 0;
-  bottom: 10cqw;
-  color: var(--accent);
-  transform: rotate(10deg);
 }
 
 .art[data-theme="quick-call"][data-photo="true"] .artPhoto {
@@ -804,9 +773,4 @@
     margin-bottom: .7rem;
   }
 
-  .clubSpark {
-    right: 12%;
-    top: auto;
-    bottom: 20%;
-  }
 }
