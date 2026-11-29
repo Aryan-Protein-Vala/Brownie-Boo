@@ -19,3 +19,15 @@ export type CheckoutOutcome = {
   tracking: string;
   paymentUrl?: string;
 };
+
+export type ShippingDetails = {
+  name: string;
+  address: string;
+  city: string;
+  state: string;
+  pin: string;
+  phone: string;
+};
+
+export type CheckoutIdentity = { email: string; shipping: ShippingDetails | null };
+export type AccountOrder = StoreOrder & { shipping: ShippingDetails | null };

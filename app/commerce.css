@@ -122,6 +122,18 @@
   margin-bottom: 0.5rem;
 }
 
+.order-shipping {
+  display: grid;
+  font-style: normal;
+  margin-top: 0.85rem;
+  padding-top: 0.65rem;
+  background: url("/art/sketch-rule.svg") center top / 100% 3px no-repeat;
+}
+
+.order-shipping strong {
+  margin-bottom: 0.24rem;
+}
+
 .order-result ul {
   padding-inline-start: 1.1rem;
 }

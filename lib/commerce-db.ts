@@ -29,6 +29,23 @@ const schema = `
   CREATE INDEX IF NOT EXISTS boo_orders_by_batch ON boo_orders(batch, status);
 `;
 
+const protectTables = `
+  ALTER TABLE boo_signins ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE boo_customer_sessions ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE boo_commerce_limits ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE boo_orders ENABLE ROW LEVEL SECURITY;
+  REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM PUBLIC;
+  DO $$
+  BEGIN
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+      REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM anon;
+    END IF;
+    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+      REVOKE ALL ON boo_signins, boo_customer_sessions, boo_commerce_limits, boo_orders FROM authenticated;
+    END IF;
+  END $$;
+`;
+
 const globalStore = globalThis as typeof globalThis & {
   booCommerceSqlite?: DatabaseSync;
   booCommercePool?: Pool;
@@ -60,7 +77,7 @@ async function postgres() {
     try {
       await client.query("BEGIN");
       await client.query("SELECT pg_advisory_xact_lock(270618019)");
-      await client.query(schema);
+      await client.query(schema + protectTables);
       await client.query("COMMIT");
     } catch (error) {
       await client.query("ROLLBACK");

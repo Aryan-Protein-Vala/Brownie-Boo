@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { checkoutOffer, commerceHosted, commerceOrigin, commercePreview, paidCheckoutEnabled } from "./commerce-config";
 import { query, reserveOrder } from "./commerce-db";
-import type { CheckoutOutcome, OrderLine, StoreOrder } from "./commerce-types";
+import type { CheckoutIdentity, CheckoutOutcome, OrderLine, ShippingDetails, StoreOrder } from "./commerce-types";
 import { asEmail, asObject, asText, PreviewError } from "./local-store";
 import { findProduct, packs } from "./catalogue";
 
@@ -110,18 +110,39 @@ export async function signOut(session?: string) {
     await query("DELETE FROM boo_customer_sessions WHERE hash = ?", [hash(session)]);
 }
 
-export async function orderHistory(session?: string) {
+async function verifiedEmail(session?: string) {
   if (!session || !tokenPattern.test(session)) return null;
   const [profile] = await query<{ email: string }>(
     "SELECT email FROM boo_customer_sessions WHERE hash = ? AND expires_at > ?",
     [hash(session), Date.now()],
   );
-  if (!profile) return null;
-  const orders = await query<OrderRow>(
-    "SELECT * FROM boo_orders WHERE email = ? AND status NOT IN ('awaiting-payment', 'expired', 'cancelled') ORDER BY created_at DESC",
-    [profile.email],
-  );
-  return { email: profile.email, orders: orders.map(viewOrder) };
+  return profile?.email ?? null;
+}
+
+function readShipping(row: { delivery: string }): ShippingDetails | null {
+  // Earlier preview orders used an empty delivery object.
+  const shipping = JSON.parse(row.delivery) as Partial<ShippingDetails>;
+  const { name, address, city, state, pin, phone } = shipping;
+  return name && address && city && state && pin && phone ? { name, address, city, state, pin, phone } : null;
+}
+
+const completedOrders = "WHERE email = ? AND status NOT IN ('awaiting-payment', 'expired', 'cancelled') ORDER BY created_at DESC";
+
+export async function orderHistory(session?: string) {
+  const email = await verifiedEmail(session);
+  if (!email) return null;
+  const orders = await query<OrderRow>(`SELECT * FROM boo_orders ${completedOrders}`, [email]);
+  return {
+    email,
+    orders: orders.map((order) => ({ ...viewOrder(order), shipping: readShipping(order) })),
+  };
+}
+
+export async function checkoutIdentity(session?: string): Promise<CheckoutIdentity | null> {
+  const email = await verifiedEmail(session);
+  if (!email) return null;
+  const [recent] = await query<{ delivery: string }>(`SELECT delivery FROM boo_orders ${completedOrders} LIMIT 1`, [email]);
+  return { email, shipping: recent ? readShipping(recent) : null };
 }
 
 export async function findOrder(body: Record<string, unknown>) {
@@ -138,7 +159,7 @@ export async function findOrder(body: Record<string, unknown>) {
   return viewOrder(order);
 }
 
-function deliveryDetails(body: Record<string, unknown>) {
+function deliveryDetails(body: Record<string, unknown>): ShippingDetails {
   const name = asText(body.name, 100);
   const address = asText(body.address, 240);
   const city = asText(body.city, 80);
@@ -147,7 +168,7 @@ function deliveryDetails(body: Record<string, unknown>) {
   const phone = asText(body.phone, 20).replace(/[\s()-]/g, "");
   if (!name || !address || !city || !state || !/^[1-9]\d{5}$/.test(pin) || !/^(?:\+91)?[6-9]\d{9}$/.test(phone))
     throw new PreviewError("Enter your delivery address, six-digit PIN code and Indian mobile number.");
-  if (!checkoutOffer?.pincodes.includes(pin))
+  if (!commercePreview && !checkoutOffer?.pincodes.includes(pin))
     throw new PreviewError("That PIN code is outside the current delivery area.");
   return { name, address, city, state, pin, phone };
 }
@@ -229,7 +250,7 @@ export async function makeOrder(body: Record<string, unknown>): Promise<Checkout
   const key = asText(body.key, 36);
   if (!/^[a-f0-9-]{36}$/.test(key)) throw new PreviewError("Reload checkout and try again.");
   const lines = orderLines(body.items);
-  const delivery = commercePreview ? {} : deliveryDetails(body);
+  const delivery = deliveryDetails(body);
   const batch = commercePreview ? "preview" : checkoutOffer!.batch;
   const total = lines.reduce((sum, item) => sum + item.price * item.quantity, 0) + (commercePreview ? 0 : checkoutOffer!.delivery);
   if (body.total !== total)

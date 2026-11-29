@@ -2,14 +2,14 @@
 
 import { useEffect, useId, useState, type FormEvent, type HTMLInputTypeAttribute } from "react";
 import { findProduct } from "../lib/catalogue";
-import type { CheckoutOutcome, StoreOrder } from "../lib/commerce-types";
+import type { AccountOrder, CheckoutIdentity, CheckoutOutcome, ShippingDetails, StoreOrder } from "../lib/commerce-types";
 import { ActionButton } from "./action";
 import { Arrow, SketchField } from "./art";
 import { SiteLink } from "./shell";
 import { changeBag, useCart } from "./store";
 
 type Result<T> = { ok: boolean; data?: T; message?: string };
-type Profile = { email: string; orders: StoreOrder[] };
+type Profile = { email: string; orders: AccountOrder[] };
 
 async function commerce<T>(action: string, details: Record<string, unknown> = {}): Promise<Result<T>> {
   try {
@@ -74,7 +74,7 @@ function Field({
   );
 }
 
-function OrderCard({ order }: { order: StoreOrder }) {
+function OrderCard({ order, shipping }: { order: StoreOrder; shipping?: ShippingDetails | null }) {
   return (
     <article className="order-result">
       <h3>Order {order.code}</h3>
@@ -87,13 +87,23 @@ function OrderCard({ order }: { order: StoreOrder }) {
         ))}
       </ul>
       {order.total > 0 && <p>Total {money(order.total)}</p>}
+      {shipping && (
+        <address className="order-shipping">
+          <strong>Delivery details for this order</strong>
+          <span>{shipping.name}</span>
+          <span>{shipping.address}</span>
+          <span>{shipping.city}, {shipping.state} {shipping.pin}</span>
+          <span>{shipping.phone}</span>
+        </address>
+      )}
       {order.trackingUrl && <a className="text-link" href={order.trackingUrl} rel="noreferrer">Track with the carrier <Arrow /></a>}
     </article>
   );
 }
 
-export function GuestCheckout({ preview, prices, delivery }: {
+export function GuestCheckout({ preview, prices, delivery, identity }: {
   preview: boolean;
+  identity: CheckoutIdentity | null;
   prices: Record<string, number>;
   delivery: number;
 }) {
@@ -152,21 +162,18 @@ export function GuestCheckout({ preview, prices, delivery }: {
   return (
     <div className="guest-checkout">
       <form className="customer-form checkout-details" onSubmit={placeOrder}>
-        <h2>Guest checkout</h2>
-        <p>{preview ? "Use a test email. This creates a preview order, with no charge or shipment." : "We’ll email your receipt and private tracking link here."}</p>
-        <Field name="email" title="Email address" type="email" autoComplete="email" maxLength={254} />
-        {!preview && (
-          <>
-            <Field name="name" title="Full name" autoComplete="shipping name" maxLength={100} />
-            <Field name="phone" title="Mobile number" type="tel" autoComplete="shipping tel" maxLength={20} />
-            <Field name="address" title="Street address and flat number" autoComplete="shipping street-address" maxLength={240} />
-            <div className="checkout-address">
-              <Field name="city" title="City" autoComplete="shipping address-level2" maxLength={80} />
-              <Field name="state" title="State" autoComplete="shipping address-level1" maxLength={80} />
-              <Field name="pin" title="PIN code" autoComplete="shipping postal-code" maxLength={6} pattern="[1-9][0-9]{5}" />
-            </div>
-          </>
-        )}
+        <h2>{identity ? "Checkout" : "Guest checkout"}</h2>
+        <p>{preview ? "Use test contact and delivery details. This order won’t be charged or shipped." : "We’ll email your receipt and private tracking link here."}</p>
+        {identity && <p className="form-fine">Signed in as {identity.email}. You can edit the details below for this delivery.</p>}
+        <Field name="email" title="Email address" type="email" autoComplete="email" maxLength={254} initial={identity?.email} />
+        <Field name="name" title="Full name" autoComplete="shipping name" maxLength={100} initial={identity?.shipping?.name} />
+        <Field name="phone" title="Mobile number" type="tel" autoComplete="shipping tel" maxLength={20} initial={identity?.shipping?.phone} />
+        <Field name="address" title="Street address and flat number" autoComplete="shipping street-address" maxLength={240} initial={identity?.shipping?.address} />
+        <div className="checkout-address">
+          <Field name="city" title="City" autoComplete="shipping address-level2" maxLength={80} initial={identity?.shipping?.city} />
+          <Field name="state" title="State" autoComplete="shipping address-level1" maxLength={80} initial={identity?.shipping?.state} />
+          <Field name="pin" title="PIN code" autoComplete="shipping postal-code" maxLength={6} pattern="[1-9][0-9]{5}" initial={identity?.shipping?.pin} />
+        </div>
         <label className="checkout-optin">
           <input type="checkbox" name="marketing" />
           <span>Send me Boo Club emails about drops and restocks.</span>
@@ -263,7 +270,7 @@ export function CustomerOrders({ preview }: { preview: boolean }) {
             <ActionButton className="action action-ink" type="button" onClick={leave}>Sign out</ActionButton>
           </div>
           {profile.orders.length ? (
-            <div className="order-history">{profile.orders.map((order) => <OrderCard key={order.code} order={order} />)}</div>
+            <div className="order-history">{profile.orders.map((order) => <OrderCard key={order.code} order={order} shipping={order.shipping} />)}</div>
           ) : <p>No orders for this email yet.</p>}
         </>
       ) : profile === undefined ? <p role="status">Checking your sign-in…</p> : (

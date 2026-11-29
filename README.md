@@ -48,9 +48,9 @@ The local staff view manages nine draft SKUs, batch allocations, discount codes,
 
 ### Guest checkout and My Orders
 
-In the loopback preview, put a brownie in the bag, open `/checkout`, and place a test order with a test email. The confirmation includes a private guest tracking link. Open `/account` with the same email and use the displayed test sign-in link to see that order. Test orders use `.local/commerce.sqlite` (or the configured preview data directory). This flow creates no payments or shipments and sends no external email.
+In the loopback preview, put a brownie in the bag, open `/checkout`, and place a test order with test contact and delivery details. The confirmation includes a private guest tracking link. Open `/account` with the same email and use the displayed test sign-in link to see the order and its delivery details. A later checkout prefills that verified email and the last delivery address. Guest tracking omits the address and phone number. Test orders use `.local/commerce.sqlite` (or the configured preview data directory). This flow creates no payments or shipments and sends no external email.
 
-Hosted sign-in and order history require a PostgreSQL database and a verified email sender. Store the secrets in the hosting environment. The service creates its `boo_*` tables on first use.
+Hosted sign-in and order history require a PostgreSQL database and a verified email sender. Store the secrets in the hosting environment. For Supabase, use the project's PostgreSQL pooler connection string as `BOO_COMMERCE_DATABASE_URL`. The server owns its `boo_*` tables and creates them on first use with Row Level Security and no direct browser grants. No Supabase client API key is needed.
 
 | Setting | Purpose |
 | --- | --- |
