@@ -1,3 +1,4 @@
+import { paidCheckoutEnabled } from "../../../lib/commerce-config";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Drips, FamilySeam } from "../../../components/art";
@@ -61,6 +62,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             key={initialGrams}
             product={product}
             initialGrams={initialGrams}
+            orderingOpen={paidCheckoutEnabled}
           />
         </div>
       </div>

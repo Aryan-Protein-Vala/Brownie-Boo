@@ -198,6 +198,18 @@ export function Header() {
             <SiteLink className="head-club ink-action" href="/early-access">
               Boo Club
             </SiteLink>
+            <Link
+              className="head-profile"
+              href="/account"
+              data-curtain=""
+              aria-label="My account"
+              aria-current={path === "/account" ? "page" : undefined}
+            >
+              <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <path d="M20 3C29 2 36 9 36.5 19C37 28 30 35 20 36C10 37 3.5 30 3 20.5C2.6 10.8 9.1 3.8 20 3Z" stroke="currentColor" strokeWidth="1.55" />
+                <path d="M25.4 15.6C25.8 12.5 23.6 10.1 20.6 10.1C17.1 10.2 14.8 12.6 15 15.5C15.1 18.7 17.4 20.7 20.3 20.6C23 20.5 25.2 18.6 25.4 15.6ZM11.5 28.5C12.5 24.4 16.6 22.8 20.2 23.1C24.1 23.3 27.5 25.1 28.6 28.2" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </Link>
             <SiteLink
               className="head-bag"
               href="/cart"

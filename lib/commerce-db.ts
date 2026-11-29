@@ -1,0 +1,107 @@
+import { mkdirSync, openSync, closeSync } from "node:fs";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { Pool } from "pg";
+import { commerceHosted } from "./commerce-config";
+
+type Value = string | number | null;
+type Query = <T = Record<string, Value>>(sql: string, params?: Value[]) => Promise<T[]>;
+
+const schema = `
+  CREATE TABLE IF NOT EXISTS boo_signins (
+    hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at BIGINT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS boo_customer_sessions (
+    hash TEXT PRIMARY KEY, email TEXT NOT NULL, expires_at BIGINT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS boo_commerce_limits (
+    scope TEXT PRIMARY KEY, hits INTEGER NOT NULL, expires_at BIGINT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS boo_orders (
+    code TEXT PRIMARY KEY, checkout_key TEXT UNIQUE NOT NULL, request_hash TEXT NOT NULL,
+    access_token TEXT UNIQUE NOT NULL, batch TEXT NOT NULL, email TEXT NOT NULL,
+    delivery TEXT NOT NULL, lines TEXT NOT NULL, marketing_opt_in INTEGER NOT NULL,
+    total INTEGER NOT NULL, status TEXT NOT NULL, created_at BIGINT NOT NULL,
+    payment_link TEXT UNIQUE, payment_url TEXT, receipt_at BIGINT,
+    tracking_url TEXT
+  );
+  CREATE INDEX IF NOT EXISTS boo_orders_by_email ON boo_orders(email, created_at);
+  CREATE INDEX IF NOT EXISTS boo_orders_by_batch ON boo_orders(batch, status);
+`;
+
+const globalStore = globalThis as typeof globalThis & {
+  booCommerceSqlite?: DatabaseSync;
+  booCommercePool?: Pool;
+  booCommerceSchema?: Promise<void>;
+};
+
+function localDb() {
+  if (globalStore.booCommerceSqlite) return globalStore.booCommerceSqlite;
+  const directory = process.env.BOO_PREVIEW_DATA_DIR || join(process.cwd(), ".local");
+  mkdirSync(directory, { recursive: true, mode: 0o700 });
+  const filename = join(directory, "commerce.sqlite");
+  closeSync(openSync(filename, "a", 0o600));
+  const db = new DatabaseSync(filename);
+  db.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 4000;");
+  db.exec(schema);
+  globalStore.booCommerceSqlite = db;
+  return db;
+}
+
+async function postgres() {
+  const pool = globalStore.booCommercePool ??= new Pool({
+    connectionString: process.env.BOO_COMMERCE_DATABASE_URL,
+    max: 4,
+    idleTimeoutMillis: 5000,
+    connectionTimeoutMillis: 5000,
+  });
+  globalStore.booCommerceSchema ??= (async () => {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SELECT pg_advisory_xact_lock(270618019)");
+      await client.query(schema);
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  })().catch((error) => {
+    globalStore.booCommerceSchema = undefined;
+    throw error;
+  });
+  await globalStore.booCommerceSchema;
+  return pool;
+}
+
+function pgSql(sql: string) {
+  let index = 0;
+  return sql.replaceAll("?", () => `$${++index}`);
+}
+
+export const query: Query = async <T>(sql: string, params: Value[] = []) => {
+  if (!commerceHosted) return localDb().prepare(sql).all(...params) as T[];
+  const pool = await postgres();
+  return (await pool.query(pgSql(sql), params)).rows as T[];
+};
+
+export async function reserveOrder<T>(batch: string, work: (run: Query) => Promise<T>) {
+  if (!commerceHosted) return work(query);
+  const client = await (await postgres()).connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(hashtext($1))", [batch]);
+    const result = await work(async <R>(sql: string, params: Value[] = []) =>
+      (await client.query(pgSql(sql), params)).rows as R[],
+    );
+    await client.query("COMMIT");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+}

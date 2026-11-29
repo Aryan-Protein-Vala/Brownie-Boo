@@ -1,3 +1,4 @@
+import { paidCheckoutEnabled } from "../../lib/commerce-config";
 import type { Metadata } from "next";
 import { BoxBuilder } from "../../components/shop";
 import { art } from "../../lib/catalogue";
@@ -23,7 +24,7 @@ export default function Box() {
           height="747"
         />
       </header>
-      <BoxBuilder />
+      <BoxBuilder orderingOpen={paidCheckoutEnabled} />
     </section>
   );
 }

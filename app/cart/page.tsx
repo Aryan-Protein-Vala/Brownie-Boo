@@ -1,3 +1,4 @@
+import { paidCheckoutEnabled } from "../../lib/commerce-config";
 import type { Metadata } from "next";
 import { Cart } from "../../components/shop";
 
@@ -13,7 +14,7 @@ export default function CartPage() {
           You brought excellent company. Your browser is holding their seats.
         </p>
       </div>
-      <Cart />
+      <Cart orderingOpen={paidCheckoutEnabled} />
     </section>
   );
 }

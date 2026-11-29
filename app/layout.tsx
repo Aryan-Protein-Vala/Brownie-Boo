@@ -8,6 +8,7 @@ import "./style.css";
 import "./brand.css";
 import "./ink-controls.css";
 import "./sketch-surfaces.css";
+import "./commerce.css";
 
 export const metadata: Metadata = {
   title: {

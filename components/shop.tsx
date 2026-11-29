@@ -17,9 +17,11 @@ import { changeBag, useCart, request } from "./store";
 export function ProductControls({
   product,
   initialGrams,
+  orderingOpen,
 }: {
   product: Product;
   initialGrams: number;
+  orderingOpen: boolean;
 }) {
   const [weight, setWeight] = useState(initialGrams);
   const [status, setStatus] = useState("");
@@ -58,12 +60,12 @@ export function ProductControls({
         onClick={() =>
           setStatus(
             changeBag([{ slug: product.slug, grams: weight, quantity: 1 }])
-              ? `${pack.name} is in your preview bag. Things are getting serious.`
+              ? `${pack.name} is in your ${orderingOpen ? "bag" : "preview bag"}. Things are getting serious.`
               : "Your browser wouldn’t save the bag. Allow site storage and try again.",
           )
         }
       >
-        Add to preview bag <Bag />
+        {orderingOpen ? "Add to bag" : "Add to preview bag"} <Bag />
       </ActionButton>
       <p className="form-status" role="status">
         {status}
@@ -82,7 +84,7 @@ const initialChoices: Choice[] = [
   { slug: "boujee", grams: 50 },
 ];
 
-export function BoxBuilder() {
+export function BoxBuilder({ orderingOpen }: { orderingOpen: boolean }) {
   const [choices, setChoices] = useState<Choice[]>(initialChoices);
   const [message, setMessage] = useState("");
   function change(index: number, patch: Partial<Choice>) {
@@ -96,7 +98,7 @@ export function BoxBuilder() {
   function addBox() {
     setMessage(
       changeBag(choices.map((choice) => ({ ...choice, quantity: 1 })))
-        ? "All three Boos are in your preview bag. A very good group project."
+        ? `All three Boos are in your ${orderingOpen ? "bag" : "preview bag"}. A very good group project.`
         : "Your browser wouldn’t save the box. Allow site storage and try again.",
     );
   }
@@ -180,7 +182,7 @@ export function BoxBuilder() {
           type="button"
           onClick={addBox}
         >
-          Add box to preview bag <Bag />
+          {orderingOpen ? "Add box to bag" : "Add box to preview bag"} <Bag />
         </ActionButton>
         <p aria-live="polite">{message}</p>
         <SiteLink href="/cart" className="text-link">
@@ -240,7 +242,7 @@ function Line({
   );
 }
 
-export function Cart() {
+export function Cart({ orderingOpen }: { orderingOpen: boolean }) {
   const items = useCart();
   const [error, setError] = useState("");
   return (
@@ -271,8 +273,9 @@ export function Cart() {
           </ul>
           <p aria-live="polite">{error}</p>
           <p className="form-fine">
-            Your bag stays on this device. We’ll post prices and open ordering
-            when the release is confirmed.
+            {orderingOpen
+              ? "Check your prices and delivery details at checkout."
+              : "Your bag stays on this device. We’ll post prices and open ordering when the release is confirmed."}
           </p>
           <SiteLink href="/checkout" className="action action-ink">
             View checkout

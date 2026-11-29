@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Arrow, Boo, Drips, SketchCount } from "../../components/art";
-import { Account, Contact, Track, Waitlist } from "../../components/forms";
+import { Contact, Waitlist } from "../../components/forms";
+import { CustomerOrders, GuestTracking } from "../../components/commerce";
+import { commerceEnabled, commercePreview } from "../../lib/commerce-config";
 import { SiteLink } from "../../components/shell";
 import { art, products, questions } from "../../lib/catalogue";
 import { publicInfoDescriptions, publicMetadata } from "../../lib/search";
@@ -76,6 +78,10 @@ function Legal({ kind }: { kind: "privacy" | "terms" | "shipping" }) {
         hasLocalServices
           ? "Your bag stays in this browser. Local preview accounts and campaign assignments are stored on the machine running Site B."
           : "Your bag stays in this browser. A cookie keeps track of which homepage headlines you’ve seen so we can serve you a different one next time.",
+      ],
+      [
+        "When you place an order",
+        "We use the email from checkout for the receipt, order updates and password-free sign-in. We use the delivery details to get your order to you. The Boo Club checkbox is optional and records your choice about drop and restock emails.",
       ],
       [
         "When you write to Boo",
@@ -397,13 +403,15 @@ export default async function Info({ params }: Props) {
             </>
           }
           copy={
-            hasLocalServices
-              ? "Try signing in with a local preview account. The brownies aren’t judging your password."
-              : "Accounts open with the shop. Until then, no password to forget."
+            commercePreview
+              ? "Test password-free sign-in and see orders from your local preview."
+              : commerceEnabled
+                ? "Use the email from checkout to see all your orders."
+                : "Sign-in and order history open with the shop."
           }
           theme="lilac"
         >
-          {hasLocalServices && <Account />}
+          {commerceEnabled && <CustomerOrders preview={commercePreview} />}
         </Page>
       );
     case "track":
@@ -416,13 +424,13 @@ export default async function Info({ params }: Props) {
             </>
           }
           copy={
-            hasLocalServices
-              ? "Enter your order reference and the email you used. We’ll do the detective work."
-              : "You’ll be able to follow your order here once checkout opens. No need to turn on read receipts."
+            commerceEnabled
+              ? "Use the private link in your confirmation, or enter your order reference and checkout email below."
+              : "You’ll be able to follow your order here once checkout opens."
           }
           theme="paper"
         >
-          {hasLocalServices && <Track />}
+          {commerceEnabled && <GuestTracking />}
         </Page>
       );
     case "privacy":
