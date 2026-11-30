@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { Footer, Header, RouteTransition } from "../components/shell";
 import { SmoothScroll } from "../components/smooth-scroll";
 import { brandTagline } from "../lib/brand";
+import { recipeTargetDescription } from "../lib/catalogue";
 import "lenis/dist/lenis.css";
 import "./style.css";
 import "./brand.css";
 import "./ink-controls.css";
 import "./sketch-surfaces.css";
 import "./commerce.css";
+import "./nutrition.css";
 
 export const metadata: Metadata = {
   title: {
@@ -16,7 +18,7 @@ export const metadata: Metadata = {
     template: "%s · Brownie Boo!",
   },
   description:
-    "Fudgy chocolate brownies with protein and opinions about your group chat. Meet the three Boos and get first bite when a drop opens.",
+    `A protein brand that started with a fudgy brownie. ${recipeTargetDescription} Meet the three Boos.`,
   robots: { index: false, follow: false },
 };
 

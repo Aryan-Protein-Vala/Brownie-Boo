@@ -1,0 +1,120 @@
+.hero-target {
+  color: #fff1f7;
+  margin-bottom: clamp(1.05rem, 2.7vh, 1.85rem);
+}
+
+.hero-target-values,
+.hero-target-basis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+.hero-target-values {
+  column-gap: 0.8em;
+  row-gap: 0.55em;
+  font-size: clamp(1.12rem, 2.4vw, 1.95rem);
+  line-height: 1.15;
+  letter-spacing: -0.028em;
+}
+
+.hero-target-values strong {
+  font-weight: 780;
+  white-space: nowrap;
+}
+
+.hero-target-ring,
+.hero-target-underline {
+  position: relative;
+}
+
+.hero-target-ring::before,
+.hero-target-underline::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--shell-rose);
+}
+
+.hero-target-ring::before {
+  inset: 50% auto auto 50%;
+  width: calc(100% + 0.53em);
+  aspect-ratio: 1;
+  mask: url("/art/sketch-round-ink.svg") center / contain no-repeat;
+  transform: translate(-50%, -50%) scaleY(0.57) rotate(-8deg);
+}
+
+.hero-target-underline::after {
+  inset: auto 6% -0.19em 1%;
+  height: 5px;
+  mask: url("/art/sketch-rule.svg") center / 100% 100% no-repeat;
+}
+
+.hero-target-basis {
+  margin-top: 0.45rem;
+  column-gap: 0.85rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.hero-target-link {
+  display: inline-flex;
+  gap: 0.27rem;
+  align-items: center;
+  min-height: 24px;
+  color: var(--shell-rose);
+}
+
+.hero-target-link:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 0.23em;
+}
+
+.hero-target-link svg {
+  width: 0.82rem;
+  height: 0.82rem;
+}
+
+.shop-item-target {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.85em;
+  font-weight: 490;
+}
+
+.nutrition-summary {
+  margin-block: 0.85rem 1rem;
+}
+
+.nutrition-basis {
+  font-size: 0.85rem;
+  font-weight: 710;
+}
+
+.nutrition-summary .nutrition-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem clamp(1.5rem, 5vw, 3rem);
+  margin-block: 0.35rem 0.6rem;
+}
+
+.nutrition-figures dt {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+
+.nutrition-figures dd {
+  margin: 0;
+  font-size: clamp(1.4rem, 2.8vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 680px) {
+  .hero-target-values {
+    font-size: clamp(1.05rem, 5vw, 1.55rem);
+  }
+}

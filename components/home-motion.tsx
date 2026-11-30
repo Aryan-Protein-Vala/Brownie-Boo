@@ -3,7 +3,14 @@
 import { ActionButton } from "./action";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { brandTagline } from "../lib/brand";
-import { art, products, variants } from "../lib/catalogue";
+import {
+  art,
+  products,
+  recipeTargetBasis,
+  recipeTargetEnergy,
+  recipeTargetProtein,
+  variants,
+} from "../lib/catalogue";
 import { Arrow, Drips, FamilySeam, ScrollStamp } from "./art";
 import { SiteLink } from "./shell";
 import { request } from "./store";
@@ -100,11 +107,22 @@ export function Hero({
       </div>
       <div className="hero-copy">
         <p className="hero-kicker">{brandTagline}</p>
+        <div className="hero-target">
+          <p className="hero-target-values">
+            <strong><span className="hero-target-ring">{recipeTargetProtein}</span> protein.</strong>{" "}
+            <strong className="hero-target-underline">{recipeTargetEnergy}.</strong>
+          </p>
+          <p className="hero-target-basis">
+            <span>{recipeTargetBasis}</span>
+            <SiteLink className="hero-target-link" href="/ingredients">See the numbers <Arrow /></SiteLink>
+          </p>
+        </div>
         <h1>
           <span>{variant.lead}</span> {variant.tail && <em>{variant.tail}</em>}
         </h1>
         <p className="hero-support">{variant.support}</p>
         <div
+          className="hero-action"
           onClick={() => {
             if (tracking) request("experiment", { kind: "click" });
           }}

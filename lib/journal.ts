@@ -1,3 +1,5 @@
+import { products } from "./catalogue";
+
 type Section = {
   id: string;
   heading: string;
@@ -48,7 +50,7 @@ export const stories: Story[] = [
     sections: [
       { id: "what-goes-inside", heading: "What goes into a protein brownie?", paragraphs: [
         "Chocolate and cocoa bring the brownie flavour. Protein ingredients can come from dairy, plants or a mix of both. The rest of the recipe gives the brownie its structure and bite, which is why two packs with similar protein numbers can taste completely different.",
-        "At Brownie Boo we’re developing three versions. The Original Boo uses soy and peanut proteins. Double Trouble brings soy, whey and peanut proteins together. Boujee Boo uses whey and milk proteins. Those are the planned protein sources for the three concepts.",
+        `Brownie Boo started with three protein blends. ${products.map((product) => `${product.name} uses ${product.ingredients.toLowerCase()}.`).join(" ")}`,
       ] },
       { id: "read-the-wrapper", heading: "How do you compare two protein brownies?", paragraphs: [
         "Use protein per serving to compare the amount you’d eat. If the portions differ, grams per 100 g put them on the same weight basis. Check the ingredient and allergen information before picking a product when milk, soy or peanuts matter to you.",

@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Drips, FamilySeam } from "../../../components/art";
 import { Waitlist } from "../../../components/forms";
+import { NutritionSummary } from "../../../components/nutrition";
 import { ProductControls } from "../../../components/shop";
 import { SiteLink } from "../../../components/shell";
-import { art, findProduct, packs, products } from "../../../lib/catalogue";
+import { art, findProduct, packs, products, recipeTarget } from "../../../lib/catalogue";
 import { publicMetadata } from "../../../lib/search";
 import { formSubmitEndpoint, hasCustomerForms } from "../../../lib/formsubmit";
 
@@ -21,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: "Brownie" };
   return publicMetadata({
     path: `/shop/${product.slug}`,
-    title: `${product.name} · Chocolate Brownie`,
-    description: `Meet ${product.name}, a Brownie Boo chocolate brownie concept made with ${product.ingredients.toLowerCase()}. See the ingredients and first-batch information.`,
+    title: `${product.name} · Chocolate Protein Brownie`,
+    description: `Meet ${product.name}, a fudgy chocolate brownie with an estimated ${product.nutrition.protein} g protein and ${product.nutrition.kcal} kcal per ${recipeTarget.grams} g. Contains ${product.allergens.toLowerCase()}.`,
     image: art(product.wrapper),
   });
 }
@@ -32,7 +33,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
   if (!product) notFound();
   const { size } = await searchParams;
   const initialGrams =
-    packs.find(({ grams }) => String(grams) === size)?.grams ?? 50;
+    packs.find(({ grams }) => String(grams) === size)?.grams ?? recipeTarget.portionGrams;
   return (
     <article className={`product-page tint-${product.theme}`}>
       <div className="product-top">
@@ -83,15 +84,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <br />
             <em>the wrapper.</em>
           </h2>
+          <NutritionSummary product={product} />
           <dl>
             <dt>Protein sources</dt>
             <dd>{product.ingredients}</dd>
-            <dt>Known allergens in the formulation</dt>
+            <dt>Contains</dt>
             <dd>{product.allergens}</dd>
           </dl>
           <p>
-            Verified nutrition, full ingredients and cross-contact information
-            will be available before release.
+            Fudgy on purpose. These are development estimates. Finished-product
+            nutrition, full ingredients and cross-contact information will be
+            available before release.
           </p>
           <SiteLink className="text-link" href="/ingredients">
             Ingredients & Nutrition

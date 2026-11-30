@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Arrow, Boo, Drips, SketchCount } from "../../components/art";
 import { Contact, Waitlist } from "../../components/forms";
 import { CustomerOrders, GuestTracking } from "../../components/commerce";
+import { NutritionSummary } from "../../components/nutrition";
 import { commerceEnabled, commercePreview } from "../../lib/commerce-config";
 import { SiteLink } from "../../components/shell";
 import { art, products, questions } from "../../lib/catalogue";
@@ -190,9 +191,10 @@ export default async function Info({ params }: Props) {
                 with homework. We had notes.
               </p>
               <p>
-                So we made three fudgy chocolate brownies with different protein
-                blends. Park one in your desk drawer. Eat one over the sink.
-                Tell your group chat you made them if you must.
+                We started with protein and wanted it to taste like the fudgy
+                centre of a brownie. Three protein blends later, here we are.
+                Park a Boo in your desk drawer. Eat one
+                over the sink. Tell your group chat you made them if you must.
               </p>
               <SiteLink className="action action-ink" href="/shop">
                 Meet the Boos
@@ -210,7 +212,7 @@ export default async function Info({ params }: Props) {
               Boo’s <em>ingredient receipts.</em>
             </>
           }
-          copy="Since everyone’s a detective now, here are the protein sources and known allergens for each Boo."
+          copy="The brownie brought receipts. Here are the recipe estimates, protein sources and known allergens for all three Boos."
           theme="lilac"
         >
           <div className="ingredients-ledger">
@@ -221,19 +223,19 @@ export default async function Info({ params }: Props) {
                     {product.name}
                   </SiteLink>
                 </h2>
-                <p>{product.ingredients}.</p>
+                <NutritionSummary product={product} />
+                <p><strong>Protein sources</strong> · {product.ingredients}.</p>
                 <p>
-                  <strong>Known allergens</strong> {product.allergens}.
+                  <strong>Contains</strong> · {product.allergens}.
                 </p>
               </article>
             ))}
             <section>
-              <h2>The actual numbers</h2>
+              <h2>Fudgy on purpose.</h2>
               <p>
-                We’re confirming exact values, final ingredient lists,
-                cross-contact, storage and shelf life for each formulation. A
-                sugar-free recipe is in development. We’ll share verified
-                nutrition and ingredients before orders open.
+                These are development estimates. We’ll publish nutrition for the
+                finished brownies alongside full ingredients, cross-contact and
+                storage details before orders open.
               </p>
               <SiteLink href="/faq" className="text-link">
                 Read the FAQ <Arrow />
@@ -359,13 +361,14 @@ export default async function Info({ params }: Props) {
           theme="paper"
         >
           <div className="faq-list">
-            {questions.map(([question, answer]) => (
+            {questions.map(([question, answer, details]) => (
               <details key={question}>
                 <summary>
                   {question}
                   <SketchCount plus />
                 </summary>
                 <p>{answer}</p>
+                {details && <p><SiteLink className="text-link" href={details}>See the numbers <Arrow /></SiteLink></p>}
               </details>
             ))}
             <SiteLink className="text-link" href="/contact">

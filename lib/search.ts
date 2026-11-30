@@ -24,10 +24,10 @@ export const publicOrigin =
     : undefined;
 
 export const publicInfoDescriptions = {
-  "our-story": "Meet Brownie Boo, an Indian brownie brand developing chocolate brownies with soy, peanut and dairy proteins for people who take dessert seriously.",
-  ingredients: "Compare Brownie Boo’s planned brownie ingredients, protein sources and known allergens. Verified pack nutrition will be published before orders open.",
+  "our-story": "Brownie Boo is an Indian protein brand that started with a fudgy chocolate brownie. Meet the three Boos and the idea that baked them.",
+  ingredients: "Compare Brownie Boo’s recipe estimates for protein and energy, protein sources and known allergens for The Original Boo, Double Trouble and Boujee Boo.",
   drops: "Find Brownie Boo’s latest first-batch status, upcoming brownie drops and where to get release updates.",
-  faq: "Find answers to Brownie Boo questions about our brownie concepts, ordering, first-batch availability, ingredients and allergens.",
+  faq: "Find Brownie Boo answers about recipe protein estimates, pack weights, allergens and first-batch availability.",
 } as const;
 
 export function publicMetadata({

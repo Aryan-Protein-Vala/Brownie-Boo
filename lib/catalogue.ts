@@ -1,12 +1,25 @@
+export const recipeTarget = {
+  grams: 250,
+  portionGrams: 50,
+  proteinFloor: 100,
+  energyCeiling: 900,
+} as const;
+
+export const recipeTargetBasis = `Recipe target per ${recipeTarget.grams} g`;
+export const recipeTargetProtein = `${recipeTarget.proteinFloor} g+`;
+export const recipeTargetEnergy = `Under ${recipeTarget.energyCeiling} kcal`;
+export const recipeTargetDescription =
+  `Our ${recipeTarget.grams} g recipe target is ${recipeTargetProtein} protein and under ${recipeTarget.energyCeiling} kcal.`;
+
 export const packs = [
   {
-    grams: 50,
+    grams: recipeTarget.portionGrams,
     name: "Lil’ Boo",
     note: "The one you didn’t tell the group chat about.",
   },
   { grams: 200, name: "Big Boo", note: "“Want a bite?” said under duress." },
   {
-    grams: 250,
+    grams: recipeTarget.grams,
     name: "Absolute Boo",
     note: "Put this one in your emergency contacts.",
   },
@@ -22,6 +35,7 @@ export const products = [
       "Your calendar says “quick sync.” Your desk drawer has a fudgy brownie with soy and peanut proteins. One of them gets you.",
     ingredients: "Soy protein and peanut protein",
     allergens: "Soy and peanuts",
+    nutrition: { protein: 108.82, kcal: 850.6, portionProtein: 21.76 },
     wrapper: "original-960",
     cut: "original-cut-640",
     theme: "rose",
@@ -35,6 +49,7 @@ export const products = [
       "You left for toothpaste. Now you’re carrying a sofa. Double Trouble packs soy, whey and peanut proteins into a chocolate brownie for the detour.",
     ingredients: "Soy protein, whey protein and peanut protein",
     allergens: "Soy, milk and peanuts",
+    nutrition: { protein: 111.03, kcal: 858.6, portionProtein: 22.21 },
     wrapper: "double-960",
     cut: "double-cut-640",
     theme: "lilac",
@@ -47,7 +62,8 @@ export const products = [
     description:
       "A rich chocolate brownie with whey and milk proteins. Looks like it booked a table for eight. You’re eating it over the sink.",
     ingredients: "Whey protein and milk protein",
-    allergens: "Milk",
+    allergens: "Milk and peanuts",
+    nutrition: { protein: 108.37, kcal: 890.8, portionProtein: 21.67 },
     wrapper: "deluxe-960",
     cut: "deluxe-cut-640",
     theme: "mocha",
@@ -159,16 +175,17 @@ export const variants = [
 
 export const questions = [
   [
-    "A sugar-free Boo? What’s the plot?",
-    "A sugar-free chocolate brownie is in development. We want it to taste like dessert you’d hide from your flatmates. We’ll publish verified nutrition and the final ingredients before orders open.",
+    "Is Boo sugar-free?",
+    "Fudgy on purpose. We’re waiting on total sugars from the finished brownies before making a sugar-free claim.",
   ],
   [
     "Where are the protein numbers? My calculator is awake.",
-    "We’ll publish verified nutrition for each pack before orders open. The 50 g, 200 g and 250 g labels are brownie weights. Your calculator can take the afternoon off.",
+    `${recipeTargetDescription} Those are development estimates. Ingredients & Nutrition has the breakdown for every Boo, including protein per ${recipeTarget.portionGrams} g. Your calculator can take the afternoon off.`,
+    "/ingredients",
   ],
   [
     "Three Boos. What’s everybody bringing?",
-    "The Original Boo brings soy and peanut proteins. Double Trouble brings soy, whey and peanut proteins. Boujee Boo brings whey and milk proteins. For once, everyone did their part of the group project.",
+    `${products.map((product) => `${product.name} brings ${product.ingredients.toLowerCase()}.`).join(" ")} For once, everyone did their part of the group project.`,
   ],
   [
     "Vegetarian? The group chat wants receipts.",
@@ -176,7 +193,7 @@ export const questions = [
   ],
   [
     "Allergen roll call. What’s in each Boo?",
-    "The Original Boo contains soy and peanuts. Double Trouble contains soy, peanuts and milk. Boujee Boo contains milk. The final labels will confirm all allergens and cross-contact details. The tiny print gets main character treatment here.",
+    `${products.map((product) => `${product.name} contains ${product.allergens.toLowerCase()}.`).join(" ")} The final labels will confirm cross-contact details. The tiny print gets main character treatment here.`,
   ],
   [
     "Where do I stash these from my flatmates?",

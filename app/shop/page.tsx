@@ -1,12 +1,12 @@
 import { publicMetadata } from "../../lib/search";
 import { Arrow, Drips } from "../../components/art";
 import { SiteLink } from "../../components/shell";
-import { art, packs, products } from "../../lib/catalogue";
+import { art, packs, products, recipeTarget, recipeTargetDescription } from "../../lib/catalogue";
 
 export const metadata = publicMetadata({
   path: "/shop",
   title: "Chocolate Brownies with Protein",
-  description: "Meet The Original Boo, Double Trouble, and Boujee Boo. Explore Brownie Boo’s three chocolate brownie concepts, their protein sources, and first-batch plans.",
+  description: `Meet The Original Boo, Double Trouble and Boujee Boo. ${recipeTargetDescription} Compare all three recipes.`,
   image: "/art/drop-1120.webp",
 });
 
@@ -17,6 +17,7 @@ export default async function Shop({
 }) {
   const query = await searchParams;
   const selected = packs.find(({ grams }) => String(grams) === query.size);
+  const showLargePack = selected?.grams === recipeTarget.grams;
   return (
     <section className="shop-page">
       <header className="shop-intro">
@@ -67,6 +68,9 @@ export default async function Shop({
               {selected
                 ? `${selected.name} · ${selected.grams} g`
                 : product.ingredients}
+              <span className="shop-item-target">
+                Est. <strong>{showLargePack ? product.nutrition.protein : product.nutrition.portionProtein} g protein</strong> per {showLargePack ? recipeTarget.grams : recipeTarget.portionGrams} g
+              </span>
             </span>
             <span className="shop-item-photo">
               <img

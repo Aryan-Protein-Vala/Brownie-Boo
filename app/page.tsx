@@ -8,7 +8,7 @@ import { Family, Hero, Texture } from "../components/home-motion";
 import { HomeFilm } from "../components/home-film";
 import { BrownieRun } from "../components/brownie-run";
 import { SiteLink } from "../components/shell";
-import { art, variants } from "../lib/catalogue";
+import { art, recipeTargetDescription, variants } from "../lib/catalogue";
 import { hasLocalServices } from "../lib/preview-mode";
 import { formSubmitEndpoint, hasCustomerForms } from "../lib/formsubmit";
 import { organization, publicMetadata, publicOrigin } from "../lib/search";
@@ -17,7 +17,7 @@ import "./home-film.css";
 export const metadata = publicMetadata({
   path: "/",
   title: "Chocolate Protein Brownies",
-  description: "Brownie Boo is an Indian brownie brand developing fudgy chocolate brownies with added protein. Meet the three brownie concepts and check first-batch updates.",
+  description: `Brownie Boo! is an Indian protein brand that started with a fudgy chocolate brownie. ${recipeTargetDescription} Meet the three Boos.`,
   image: "/art/the-break.webp",
 });
 
@@ -158,9 +158,9 @@ export default async function Home({
             <div className="story-bottom">
               <p>
                 The world already has enough people turning snacks into
-                homework. We made three fudgy brownies with three protein
-                blends. There’ll be no quiz. A sugar-free Boo is in development,
-                too.
+                homework. We wanted protein that tasted like the corner piece.
+                So we made three chocolate brownies with different protein
+                blends. Fudgy on purpose. There’ll be no quiz.
               </p>
               <SiteLink className="text-link" href="/our-story">
                 Read our story <Arrow />
