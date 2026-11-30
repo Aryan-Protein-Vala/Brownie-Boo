@@ -317,7 +317,7 @@ export function Footer() {
             <ExpressiveBoo />
             <p>
               “Hi. I’m Boo.
-              <br />I put protein in the dessert drawer.”
+              <br />I have crumbs in my pockets.”
             </p>
           </div>
           <SiteLink className="foot-club ink-action" href="/early-access">

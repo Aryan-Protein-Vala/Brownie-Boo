@@ -24,13 +24,13 @@ export default async function Shop({
         <div>
           <p className="tag">Shop All</p>
           <h1>
-            Pick your <em>protein plot twist.</em>
+            What’s <em>your type?</em>
           </h1>
         </div>
         <div>
           <p>
-            Three fudgy brownies. Three protein blends. Pick your Boo and
-            decide how serious this is getting.
+            Three chocolate brownies, all very available. Pick your Boo and
+            choose how serious you want to get about the pack size.
           </p>
           <div className="shop-filters" aria-label="Browse by pack size">
             <SiteLink

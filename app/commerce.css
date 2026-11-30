@@ -89,6 +89,14 @@
   margin-bottom: 1.2rem;
 }
 
+.account-google {
+  margin-bottom: 1.45rem;
+}
+
+.account-google .form-fine {
+  margin-top: 0.4rem;
+}
+
 .order-history {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));

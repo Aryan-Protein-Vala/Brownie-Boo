@@ -52,6 +52,8 @@ In the loopback preview, put a brownie in the bag, open `/checkout`, and place a
 
 Hosted password accounts and order history require PostgreSQL. A verified email sender is required for paid checkout receipts. Passwords are hashed and guests prove access to a past order with its private tracking link before adding it to an account. Store secrets in the hosting environment. For Supabase, use the project's PostgreSQL pooler connection string as `BOO_COMMERCE_DATABASE_URL`. The server owns its `boo_*` tables and creates them on first use with Row Level Security and no direct browser grants. No Supabase client API key is needed.
 
+For optional Google sign-in, enable the Google provider in Supabase and copy its callback URL into the Google OAuth client's authorized redirect URIs. Add `https://brownie-boo.vercel.app/auth/google` to the Supabase Auth redirect allowlist. Set `BOO_SUPABASE_URL` and `BOO_SUPABASE_PUBLISHABLE_KEY` in Vercel Production and redeploy. Existing password accounts continue to use their password. Google accounts use the same My Orders page, where guests can save a past order with its private link.
+
 | Setting | Purpose |
 | --- | --- |
 | `BOO_PUBLIC_SITE_URL` | HTTPS storefront origin for email links and request validation. |

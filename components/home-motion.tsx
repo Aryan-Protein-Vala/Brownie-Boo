@@ -251,7 +251,7 @@ export function Family() {
           <h2>
             Three Boos.
             <br />
-            <em>Heavy on protein.</em>
+            <em>Swipe with your mouth.</em>
           </h2>
         </div>
         <SiteLink href="/shop" className="text-link">
@@ -372,10 +372,10 @@ export function Texture() {
         <div className="texture-copy">
           <h2>
             <span className="film-line">
-              <span data-enter="down">Protein got</span>
+              <span data-enter="down">Caught staring?</span>
             </span>
             <span className="film-line">
-              <em data-enter="up">a little fudgy.</em>
+              <em data-enter="up">Fair.</em>
             </span>
           </h2>
           <ActionButton
@@ -390,7 +390,7 @@ export function Texture() {
         <p className="texture-caption" aria-live="polite">
           {open
             ? "All crags, crumbs and chocolate."
-            : "The shaker could never."}
+            : "Thirst trap. For chocolate."}
         </p>
       </div>
     </section>

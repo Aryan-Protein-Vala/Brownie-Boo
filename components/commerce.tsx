@@ -208,7 +208,7 @@ export function GuestCheckout({ preview, prices, delivery, identity }: {
   );
 }
 
-export function CustomerOrders() {
+export function CustomerOrders({ googleEnabled }: { googleEnabled: boolean }) {
   const [profile, setProfile] = useState<Profile | null>();
   const [claimToken, setClaimToken] = useState("");
   const [registering, setRegistering] = useState(false);
@@ -222,6 +222,16 @@ export function CustomerOrders() {
       setClaimToken(/^[a-f0-9]{48}$/.test(token) ? token : "");
     }
     readHash();
+    const url = new URL(window.location.href);
+    const google = url.searchParams.get("google");
+    if (google === "existing")
+      setMessage("That email already has a Boo account. Sign in with your password.");
+    if (google === "failed")
+      setMessage("Google sign-in didn’t finish. Try again or use your password.");
+    if (google) {
+      url.searchParams.delete("google");
+      window.history.replaceState(window.history.state, "", url);
+    }
     window.addEventListener("hashchange", readHash);
     commerce<Profile | null>("profile").then((result) => {
       if (!active) return;
@@ -290,20 +300,29 @@ export function CustomerOrders() {
           ) : <p>No orders saved yet. Ordered as a guest? Open your private tracking link to save it here.</p>}
         </>
       ) : profile === undefined ? <p role="status">Checking your sign-in…</p> : (
-        <form className="customer-form checkout-details" method="post" onSubmit={authenticate}>
-          <Field name="email" title="Email address" type="email" autoComplete="username" maxLength={254} />
-          <Field key={String(registering)} name="password" title="Password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={12} maxLength={128} />
-          {registering && <p className="form-fine">Use at least 12 characters. Save it somewhere safe.</p>}
-          <ActionButton type="submit" className="action action-ink" disabled={busy}>
-            {busy ? "One crumb of a second…" : registering ? "Create my account" : "Sign in"}
-          </ActionButton>
-          <button type="button" className="text-link" disabled={busy} onClick={() => {
-            setRegistering(!registering);
-            setMessage("");
-          }}>
-            {registering ? "Already have an account? Sign in" : "New here? Create an account"} <Arrow />
-          </button>
-        </form>
+        <>
+          <form className="account-google" method="post" action="/auth/google">
+            <input type="hidden" name="claim" value={claimToken} />
+            <ActionButton className="action action-pink" type="submit" disabled={!googleEnabled || busy}>
+              Continue with Google
+            </ActionButton>
+            {!googleEnabled && <p className="form-fine">Google sign-in is coming soon.</p>}
+          </form>
+          <form className="customer-form checkout-details" method="post" onSubmit={authenticate}>
+            <Field name="email" title="Email address" type="email" autoComplete="username" maxLength={254} />
+            <Field key={String(registering)} name="password" title="Password" type="password" autoComplete={registering ? "new-password" : "current-password"} minLength={12} maxLength={128} />
+            {registering && <p className="form-fine">Use at least 12 characters. Save it somewhere safe.</p>}
+            <ActionButton type="submit" className="action action-ink" disabled={busy}>
+              {busy ? "One crumb of a second…" : registering ? "Create my account" : "Sign in"}
+            </ActionButton>
+            <button type="button" className="text-link" disabled={busy} onClick={() => {
+              setRegistering(!registering);
+              setMessage("");
+            }}>
+              {registering ? "Already have an account? Sign in" : "New here? Create an account"} <Arrow />
+            </button>
+          </form>
+        </>
       )}
       <p className="form-status" role="status">{message}</p>
       <SiteLink className="text-link" href="/track">Track a single order as a guest <Arrow /></SiteLink>

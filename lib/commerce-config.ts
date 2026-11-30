@@ -50,6 +50,9 @@ export const commerceHosted = Boolean(
 );
 export const commercePreview = hasLocalServices && !commerceHosted;
 export const commerceEnabled = commercePreview || commerceHosted;
+export const googleOAuthEnabled = Boolean(
+  commerceHosted && process.env.BOO_SUPABASE_URL && process.env.BOO_SUPABASE_PUBLISHABLE_KEY,
+);
 export const paidCheckoutEnabled = Boolean(
   commerceHosted &&
   checkoutOffer &&

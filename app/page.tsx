@@ -75,15 +75,15 @@ export default async function Home({
               <p className="tag">Boo on your feed</p>
               <h2 id="boo-reels-title">
                 <span className="film-line">
-                  <span data-enter="up">Show us</span>
+                  <span data-enter="up">Post the bite.</span>
                 </span>
                 <span className="film-line">
-                  <em data-enter="down">the double take.</em>
+                  <em data-enter="down">Get a cameo.</em>
                 </span>
               </h2>
               <p>
-                Film the face you make when you read the protein target. Tag
-                Brownie Boo! on Instagram Reels or X and you might end up here.
+                Tag Brownie Boo! in your Instagram Reel or X post. Your
+                first-bite face might end up right here. Dignity optional.
               </p>
             </div>
             <CommunityReels />
@@ -96,15 +96,15 @@ export default async function Home({
           <div className="box-words">
             <h2>
               <span className="film-line">
-                <span data-enter="down">Pack the protein.</span>
+                <span data-enter="down">Seeing other Boos?</span>
               </span>
               <span className="film-line">
-                <em data-enter="up">Bring the drama.</em>
+                <em data-enter="up">Make it a trio.</em>
               </span>
             </h2>
             <p>
-              Three slots. Three protein blends to pick from. For once,
-              everyone in the group project did the work.
+              Pick three brownies for your Boo Box. Finally, a seating chart
+              where nobody’s weird uncle has to go next to you.
             </p>
             <SiteLink className="action action-ink" href="/build-a-box">
               Build Your Boo Box
@@ -146,19 +146,21 @@ export default async function Home({
             <p className="tag">Our Story</p>
             <h2>
               <span className="film-line">
-                  <span data-enter="down">We had</span>
+                <span data-enter="down">We take life</span>
               </span>
               <span className="film-line">
-                  <span data-enter="up">a protein problem.</span>
+                <span data-enter="up">with a pinch of salt.</span>
               </span>
               <span className="film-line">
-                  <em data-enter="down">It needed chocolate.</em>
+                <em data-enter="down">And a lot of chocolate.</em>
               </span>
             </h2>
             <div className="story-bottom">
               <p>
-                We wanted our protein in the fudgy corner piece. Three blends
-                later, there’s chocolate on the spreadsheet. Fudgy on purpose.
+                The world already has enough people turning snacks into
+                homework. We wanted protein that tasted like the corner piece.
+                Three blends later, there’s chocolate on the spreadsheet.
+                Fudgy on purpose. There’ll be no quiz.
               </p>
               <SiteLink className="text-link" href="/our-story">
                 Read our story <Arrow />
@@ -183,7 +185,7 @@ export default async function Home({
               <p className="tag">The First Drop</p>
               <h2>
                 <span className="film-line">
-                  <span data-enter="down">The protein drop</span>
+                  <span data-enter="down">The first drop</span>
                 </span>
                 <span className="film-line">
                   <span data-enter="up">
@@ -192,8 +194,8 @@ export default async function Home({
                 </span>
               </h2>
               <p>
-                Our first protein brownie batch is in the works. We’ll post the
-                date when it’s confirmed. You can stop reading into the ellipsis.
+                When the first brownie batch has a confirmed date, you’ll hear
+                from us. No need to decode a story like.
               </p>
               <SiteLink href="/drops" className="action action-pink">
                 Catch the Drop
@@ -208,15 +210,15 @@ export default async function Home({
           <p className="tag">The Boo Club</p>
           <h2>
             <span className="film-line">
-              <span data-enter="up">First dibs</span>
+              <span data-enter="up">Get first bite</span>
             </span>
             <span className="film-line">
-              <em data-enter="down">on the protein drop.</em>
+              <em data-enter="down">privileges.</em>
             </span>
           </h2>
           <p>
-            Get first-batch and restock news from the protein brownie with
-            boundary issues. Your inbox, however, has boundaries.
+            Give us your email and we’ll give you the brownie gossip. Nobody’s
+            adding you to a group chat.
           </p>
           {hasCustomerForms ? (
             <Waitlist

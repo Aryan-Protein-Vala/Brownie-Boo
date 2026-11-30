@@ -96,11 +96,27 @@ export async function authenticateCustomer(body: Record<string, unknown>, create
     if (!customer) throw new PreviewError("There’s already an account for this email. Try signing in.", 409);
   } else {
     const [customer] = await query<{ password_hash: string }>("SELECT password_hash FROM boo_customers WHERE email = ?", [email]);
-    const [salt, expected] = customer?.password_hash.split(":") ?? ["0".repeat(32), "0".repeat(128)];
+    const stored = customer?.password_hash.match(/^([a-f0-9]{32}):([a-f0-9]{128})$/);
+    const [, salt, expected] = stored ?? ["", "0".repeat(32), "0".repeat(128)];
     const digest = await derivePassword(password, salt);
-    if (!timingSafeEqual(Buffer.from(expected, "hex"), digest) || !customer)
+    if (!timingSafeEqual(Buffer.from(expected, "hex"), digest) || !stored)
       throw new PreviewError("That email and password didn’t match.", 401);
   }
+  return startCustomerSession(email, existing);
+}
+
+export async function authenticateGoogleCustomer(value: string, subject: string, existing?: string) {
+  const email = asEmail(value);
+  // Keep the Google identity separate from unverified password registrations.
+  const [customer] = await query(`
+    INSERT INTO boo_customers (email, password_hash) VALUES (?, ?)
+    ON CONFLICT (email) DO UPDATE SET password_hash = excluded.password_hash
+    WHERE boo_customers.password_hash = excluded.password_hash
+    RETURNING email`, [email, `google:${hash(subject)}`]);
+  return customer ? startCustomerSession(email, existing) : null;
+}
+
+async function startCustomerSession(email: string, existing?: string) {
   const now = Date.now();
   await query("DELETE FROM boo_customer_sessions WHERE expires_at <= ?", [now]);
   const session = token();
