@@ -8,10 +8,10 @@ import {
   products,
   recipeTargetBasis,
   recipeTargetEnergy,
-  recipeTargetProtein,
   variants,
 } from "../lib/catalogue";
 import { Arrow, Drips, FamilySeam, ScrollStamp } from "./art";
+import { NutritionSummary, ProteinTargetNumber } from "./nutrition";
 import { SiteLink } from "./shell";
 import { request } from "./store";
 import { scrollToScene } from "./smooth-scroll";
@@ -109,8 +109,10 @@ export function Hero({
         <p className="hero-kicker">{brandTagline}</p>
         <div className="hero-target">
           <p className="hero-target-values">
-            <strong><span className="hero-target-ring">{recipeTargetProtein}</span> protein.</strong>{" "}
-            <strong className="hero-target-underline">{recipeTargetEnergy}.</strong>
+            <strong className="hero-target-protein">
+              <ProteinTargetNumber /> protein.
+            </strong>{" "}
+            <span className="hero-target-energy">{recipeTargetEnergy}.</span>
           </p>
           <p className="hero-target-basis">
             <span>{recipeTargetBasis}</span>
@@ -249,7 +251,7 @@ export function Family() {
           <h2>
             Three Boos.
             <br />
-            <em>Swipe with your mouth.</em>
+            <em>Heavy on protein.</em>
           </h2>
         </div>
         <SiteLink href="/shop" className="text-link">
@@ -283,6 +285,7 @@ export function Family() {
                       <em>{product.split[1]}</em>
                     </h3>
                     <p>{product.blurb}</p>
+                    <NutritionSummary product={product} compact />
                     <p className="protein-source">{product.ingredients}.</p>
                     <SiteLink
                       href={`/shop/${product.slug}`}
@@ -369,10 +372,10 @@ export function Texture() {
         <div className="texture-copy">
           <h2>
             <span className="film-line">
-              <span data-enter="down">Caught staring?</span>
+              <span data-enter="down">Protein got</span>
             </span>
             <span className="film-line">
-              <em data-enter="up">Fair.</em>
+              <em data-enter="up">a little fudgy.</em>
             </span>
           </h2>
           <ActionButton
@@ -387,7 +390,7 @@ export function Texture() {
         <p className="texture-caption" aria-live="polite">
           {open
             ? "All crags, crumbs and chocolate."
-            : "Thirst trap. For chocolate."}
+            : "The shaker could never."}
         </p>
       </div>
     </section>

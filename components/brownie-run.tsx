@@ -298,9 +298,9 @@ export function BrownieRun() {
           Boo’s <em>Brownie Break.</em>
         </h2>
         <p id="run-controls">
-          Boo runs on crumbs and poor decisions. Jump over tins and wrappers and
-          catch crumbs for bonus points. Press Space or Up Arrow, or tap to
-          jump.
+          Boo skipped the shaker and went straight to the obstacle course.
+          Jump over tins and wrappers and catch crumbs for bonus points.
+          Press Space or Up Arrow, or tap to jump.
         </p>
       </div>
       <div className="run-console" data-phase={phase}>

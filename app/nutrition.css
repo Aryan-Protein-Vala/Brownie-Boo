@@ -1,4 +1,5 @@
 .hero-target {
+  --protein-underline: var(--shell-rose);
   color: #fff1f7;
   margin-bottom: clamp(1.05rem, 2.7vh, 1.85rem);
 }
@@ -11,47 +12,56 @@
 }
 
 .hero-target-values {
-  column-gap: 0.8em;
-  row-gap: 0.55em;
-  font-size: clamp(1.12rem, 2.4vw, 1.95rem);
-  line-height: 1.15;
-  letter-spacing: -0.028em;
+  gap: 0.32rem clamp(0.8rem, 2.1vw, 1.8rem);
+  line-height: 1;
 }
 
-.hero-target-values strong {
-  font-weight: 780;
+.hero-target-protein,
+.hero-target-energy {
   white-space: nowrap;
 }
 
-.hero-target-ring,
-.hero-target-underline {
+.hero-target-protein {
+  font-size: clamp(1.15rem, 2vw, 1.85rem);
+  font-weight: 740;
+  letter-spacing: -0.032em;
+}
+
+.protein-target-number {
   position: relative;
+  display: inline-block;
+  font-size: clamp(2.5rem, 4.45vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
 }
 
-.hero-target-ring::before,
-.hero-target-underline::after {
-  content: "";
+.protein-target-number svg {
   position: absolute;
+  inset: auto 0 -0.16em;
+  width: 100%;
+  height: 0.18em;
+  color: var(--protein-underline, currentColor);
   pointer-events: none;
-  background: var(--shell-rose);
+  overflow: visible;
 }
 
-.hero-target-ring::before {
-  inset: 50% auto auto 50%;
-  width: calc(100% + 0.53em);
-  aspect-ratio: 1;
-  mask: url("/art/sketch-round-ink.svg") center / contain no-repeat;
-  transform: translate(-50%, -50%) scaleY(0.57) rotate(-8deg);
+.protein-target-number path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.65;
+  vector-effect: non-scaling-stroke;
 }
 
-.hero-target-underline::after {
-  inset: auto 6% -0.19em 1%;
-  height: 5px;
-  mask: url("/art/sketch-rule.svg") center / 100% 100% no-repeat;
+.hero-target-energy {
+  color: var(--shell-rose);
+  font: italic clamp(1.25rem, 2.65vw, 2.15rem) / 1 Instrument, Georgia, serif;
+  letter-spacing: -0.025em;
 }
 
 .hero-target-basis {
-  margin-top: 0.45rem;
+  margin-top: 0.75rem;
   column-gap: 0.85rem;
   font-size: 0.82rem;
   line-height: 1.4;
@@ -113,8 +123,66 @@
   font-variant-numeric: tabular-nums;
 }
 
+.nutrition-summary--compact {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.95rem 0 0.65rem;
+  padding-top: 0.65rem;
+}
+
+.nutrition-summary--compact::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: currentColor;
+  mask: url("/art/sketch-rule.svg") center / 100% 100% no-repeat;
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.family-copy .nutrition-basis {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+
+.nutrition-summary--compact .nutrition-figures {
+  gap: 0.4rem clamp(1.2rem, 3vw, 2.6rem);
+  margin-block: 0.3rem 0;
+}
+
+.nutrition-summary--compact dd {
+  font-size: clamp(1.55rem, 2.9vw, 2.55rem);
+}
+
+@media (max-height: 640px) {
+  .family[data-motion] .family-copy h3 {
+    font-size: clamp(2.7rem, 7.5svh, 4.4rem);
+  }
+
+  .family[data-motion] .family-copy > p {
+    margin-top: 0.65rem;
+    font-size: 1rem;
+  }
+
+  .family[data-motion] .family-copy .protein-source {
+    margin-block: 0.25rem 0.8rem;
+  }
+
+  .family[data-motion] .nutrition-summary--compact {
+    margin-block: 0.65rem 0.45rem;
+    padding-top: 0.5rem;
+  }
+}
+
 @media (max-width: 680px) {
-  .hero-target-values {
-    font-size: clamp(1.05rem, 5vw, 1.55rem);
+  .protein-target-number {
+    font-size: clamp(2.1rem, 9.5vw, 3.1rem);
+  }
+
+  .hero-target-energy {
+    font-size: clamp(1.1rem, 4.8vw, 1.65rem);
   }
 }

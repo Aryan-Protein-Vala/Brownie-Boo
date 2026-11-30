@@ -1,4 +1,5 @@
 .hero {
+  --protein-underline: #822b58;
   width: fit-content;
   margin-top: 1.4rem;
 }
@@ -18,27 +19,10 @@
   letter-spacing: -.045em;
 }
 
-.hero .ring {
-  position: relative;
-  display: inline-block;
-  margin-right: .15em;
-  padding-inline: .2em;
+.hero > strong {
+  align-items: baseline;
 }
 
-.hero .ring::before {
-  content: "";
-  position: absolute;
-  inset: 50% auto auto 50%;
-  width: calc(100% + .24em);
-  aspect-ratio: 1;
-  background: currentColor;
-  mask: url("/art/sketch-round-ink.svg") center / contain no-repeat;
-  transform: translate(-50%, -50%) scaleY(.60) rotate(-8deg);
-  opacity: .75;
-  pointer-events: none;
-}
-
-.hero strong > span:nth-child(2),
 .poster strong > span:nth-child(2) {
   text-decoration: underline;
   text-decoration-thickness: .065em;
@@ -53,7 +37,7 @@
 }
 
 .hero small {
-  margin-top: .65rem;
+  margin-top: .85rem;
   font-size: .83rem;
 }
 

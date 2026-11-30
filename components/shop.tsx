@@ -108,8 +108,8 @@ export function BoxBuilder({ orderingOpen }: { orderingOpen: boolean }) {
       <Drips className="section-drip builder-edge" />
       <div className="builder-modes">
         <p>
-          Three spots. Zero awkward casting calls. Pick a brownie for each spot
-          or start with the First Bite Trio.
+          Cast a protein brownie in each of the three slots or load the
+          First Bite Trio. Fudgy is the only casting requirement.
         </p>
         <button
           type="button"

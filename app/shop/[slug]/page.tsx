@@ -80,9 +80,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
         </figure>
         <div>
           <h2>
-            Inside
+            Protein
             <br />
-            <em>the wrapper.</em>
+            <em>with receipts.</em>
           </h2>
           <NutritionSummary product={product} />
           <dl>

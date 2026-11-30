@@ -163,9 +163,9 @@ export default async function Info({ params }: Props) {
           <header>
             <p className="tag">Our Story</p>
             <h1>
-              Taking life’s problems unseriously.
+              We took protein
               <br />
-              <em>Taking chocolate very seriously.</em>
+              <em>to the dessert table.</em>
             </h1>
           </header>
           <figure className="origin-photo">
@@ -180,21 +180,21 @@ export default async function Info({ params }: Props) {
           </figure>
           <div className="origin-copy">
             <h2>
-              It started with a brownie.
+              The shaker
               <br />
-              <em>Obviously.</em>
+              <em>can sit this one out.</em>
             </h2>
             <div>
               <p>
-                People will put “quick” in a meeting invite and then steal an
-                hour of your life. Somehow the snack is the thing that comes
-                with homework. We had notes.
+                Getting some protein shouldn’t feel like another task on your
+                list. We wanted the chocolate corner piece you’d sneak before
+                anyone noticed, with a protein target that made us check the
+                spreadsheet twice.
               </p>
               <p>
-                We started with protein and wanted it to taste like the fudgy
-                centre of a brownie. Three protein blends later, here we are.
-                Park a Boo in your desk drawer. Eat one
-                over the sink. Tell your group chat you made them if you must.
+                So we made three fudgy brownies with three different protein
+                blends. Park a Boo in your desk drawer. Eat one over the sink.
+                Tell your group chat you made them if you must.
               </p>
               <SiteLink className="action action-ink" href="/shop">
                 Meet the Boos
@@ -209,10 +209,10 @@ export default async function Info({ params }: Props) {
           label="Ingredients & Nutrition"
           heading={
             <>
-              Boo’s <em>ingredient receipts.</em>
+              Absurd protein. <em>Here are the receipts.</em>
             </>
           }
-          copy="The brownie brought receipts. Here are the recipe estimates, protein sources and known allergens for all three Boos."
+          copy="Compare recipe estimates, protein sources and known allergens for all three Boos. Same pack weight, three very different personalities."
           theme="lilac"
         >
           <div className="ingredients-ledger">
@@ -253,15 +253,15 @@ export default async function Info({ params }: Props) {
           label="Upcoming Drops"
           heading={
             <>
-              At least this drop
+              The first
               <br />
-              <em>will text back.</em>
+              <em>protein drop.</em>
             </>
           }
           copy={
             hasCustomerForms
-              ? "When the brownies have a date, we’ll put it here. You can stop reading into our stories."
-              : "First batch in the works. This is where the confirmed date will land."
+              ? "The protein brownies will text back. When there’s a date, we’ll put it here and tell the Boo Club."
+              : "The first batch of protein brownies is in the works. This is where the confirmed date will land."
           }
           theme="lilac"
         >
@@ -276,12 +276,12 @@ export default async function Info({ params }: Props) {
             </figure>
             <div>
               <h2>
-                Drop 001. <em>It’s complicated.</em>
+                Drop 001. <em>Three Boos, one date.</em>
               </h2>
               <p>
-                Three Boos are lined up for our first batch. The date, pack
-                availability, prices and dispatch estimates go here once they’re
-                confirmed.
+                Three protein blends are lined up for our first batch. The
+                date, pack availability, prices and dispatch estimates go here
+                once they’re confirmed.
               </p>
               {hasCustomerForms ? (
                 <>
@@ -309,12 +309,12 @@ export default async function Info({ params }: Props) {
           label="The Boo Club"
           heading={
             <>
-              Get first bite
+              First dibs
               <br />
-              <em>privileges.</em>
+              <em>on the protein drop.</em>
             </>
           }
-          copy="A little brownie gossip for your inbox. No one here is asking “wyd” at 1 a.m."
+          copy="First-batch and restock news from the protein brownie with boundary issues. No one here is asking “wyd” at 1 a.m."
           theme="rose"
         >
           <div className="join-page">
@@ -355,7 +355,7 @@ export default async function Info({ params }: Props) {
           label="FAQ"
           heading={
             <>
-              Since you’re <em>asking.</em>
+              Boo, explain <em>the protein.</em>
             </>
           }
           theme="paper"

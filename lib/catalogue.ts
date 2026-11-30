@@ -30,9 +30,9 @@ export const products = [
     slug: "original",
     name: "The Original Boo",
     split: ["The Original", "Boo."],
-    blurb: "The desk drawer’s employee of the month.",
+    blurb: "Desk-drawer protein. Promoted to dessert.",
     description:
-      "Your calendar says “quick sync.” Your desk drawer has a fudgy brownie with soy and peanut proteins. One of them gets you.",
+      "Soy and peanut proteins took the corner office. It’s a fudgy brownie in your desk drawer. Your 5:59 meeting can wait.",
     ingredients: "Soy protein and peanut protein",
     allergens: "Soy and peanuts",
     nutrition: { protein: 108.82, kcal: 850.6, portionProtein: 21.76 },
@@ -44,9 +44,9 @@ export const products = [
     slug: "double-trouble",
     name: "Double Trouble",
     split: ["Double", "Trouble."],
-    blurb: "For when “one quick errand” becomes a franchise.",
+    blurb: "Three protein sources. It brought an entourage.",
     description:
-      "You left for toothpaste. Now you’re carrying a sofa. Double Trouble packs soy, whey and peanut proteins into a chocolate brownie for the detour.",
+      "You said one quick snack. Double Trouble showed up with soy, whey and peanut proteins in one fudgy brownie. Apparently it travels with an entourage.",
     ingredients: "Soy protein, whey protein and peanut protein",
     allergens: "Soy, milk and peanuts",
     nutrition: { protein: 111.03, kcal: 858.6, portionProtein: 22.21 },
@@ -58,9 +58,9 @@ export const products = [
     slug: "boujee",
     name: "Boujee Boo",
     split: ["Boujee", "Boo."],
-    blurb: "Has a dress code. You’re ignoring it.",
+    blurb: "Dairy protein. Reservations for one.",
     description:
-      "A rich chocolate brownie with whey and milk proteins. Looks like it booked a table for eight. You’re eating it over the sink.",
+      "Whey and milk proteins in a chocolate brownie that looks like it booked a table for eight. You’re eating it over the sink.",
     ingredients: "Whey protein and milk protein",
     allergens: "Milk and peanuts",
     nutrition: { protein: 108.37, kcal: 890.8, portionProtein: 21.67 },
@@ -175,13 +175,13 @@ export const variants = [
 
 export const questions = [
   [
-    "Is Boo sugar-free?",
-    "Fudgy on purpose. We’re waiting on total sugars from the finished brownies before making a sugar-free claim.",
-  ],
-  [
-    "Where are the protein numbers? My calculator is awake.",
+    `Hold up. ${recipeTargetProtein} of protein in which pack?`,
     `${recipeTargetDescription} Those are development estimates. Ingredients & Nutrition has the breakdown for every Boo, including protein per ${recipeTarget.portionGrams} g. Your calculator can take the afternoon off.`,
     "/ingredients",
+  ],
+  [
+    "Is Boo sugar-free?",
+    "Fudgy on purpose. We’re waiting on total sugars from the finished brownies before making a sugar-free claim.",
   ],
   [
     "Three Boos. What’s everybody bringing?",

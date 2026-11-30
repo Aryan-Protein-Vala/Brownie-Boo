@@ -12,9 +12,9 @@ export default function Box() {
         <div>
           <p className="tag">Build Your Boo Box</p>
           <h1>
-            Seeing other Boos?
+            Pack the protein.
             <br />
-            <em>Make it a trio.</em>
+            <em>Bring the drama.</em>
           </h1>
         </div>
         <img
