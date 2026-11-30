@@ -6,12 +6,13 @@ import { artHeight, artWidth, campaignPack, campaigns, slideUrl } from "./campai
 import { Carousel, DownloadMark } from "./carousel";
 import { SecondCollection } from "./second-collection";
 import { PostArt } from "./post-art";
+import { ProteinTarget, targetCaption } from "./protein-target";
 import styles from "./marketing.module.css";
 
 export const metadata = publicMetadata({
   path: "/marketing",
   title: "Apple-to-Orange Marketing",
-  description: "Explore Brownie Boo’s Apple-to-Orange campaigns, from India’s everyday group chat dramas to brownie punchlines, with image and carousel downloads.",
+  description: "Explore Brownie Boo’s Apple-to-Orange campaigns, where everyday Indian drama meets a brownie with an absurd protein target. Browse the posts and download the artwork.",
   image: "/marketing/last-corner-01.png",
 });
 
@@ -26,11 +27,12 @@ export default function MarketingPage() {
             <p className={styles.eyebrow}>Apple-to-Orange Marketing</p>
             <h1 id="marketing-title">
               <span>Everyday drama.</span>
-              <em>Chocolate<br className={styles.heroBreak} /> plot twist.</em>
+              <em>Protein<br className={styles.heroBreak} /> plot twist.</em>
             </h1>
+            <ProteinTarget />
             <p className={styles.intro}>
               The 5:59 call. The wedding interrogation. The paneer thief.
-              Boo has a brownie for all of it.
+              Boo brought protein and made it everybody’s business.
             </p>
             <div className={styles.heroActions}>
               <a className="action action-ink" href="#campaigns">
@@ -83,7 +85,7 @@ export default function MarketingPage() {
               <details className={styles.details}>
                 <summary>Caption &amp; concept <span aria-hidden="true" /></summary>
                 <div className={styles.detailBody}>
-                  <p className={styles.caption}>{campaign.caption}</p>
+                  <p className={styles.caption}>{campaign.caption} {targetCaption}</p>
                   <dl>
                     <dt>Apple <span>· The situation</span></dt>
                     <dd>{campaign.apple}</dd>
@@ -111,7 +113,7 @@ export default function MarketingPage() {
       <section className={styles.club} aria-labelledby="marketing-club">
         <div>
           <p className="tag">The Boo Club</p>
-          <h2 id="marketing-club">Here for <em>the brownie?</em></h2>
+          <h2 id="marketing-club">Want first bite <em>of the plot twist?</em></h2>
         </div>
         <SiteLink className="action action-pink" href="/early-access">
           Get first-batch updates

@@ -1,5 +1,6 @@
 import { Boo, Wordmark } from "../../components/art";
 import { slideUrl } from "./campaigns";
+import { ProteinTarget, targetAlt, targetCaption } from "./protein-target";
 import { Carousel, DownloadMark } from "./carousel";
 import s from "./second-collection.module.css";
 
@@ -20,12 +21,12 @@ export const secondCollection: {
     layout: "film",
     name: "The Last Corner",
     type: "Roommate thriller",
-    concept: "The mystery of missing food in a shared fridge becomes a whodunit about the one brownie corner everybody wanted.",
-    caption: "A full interrogation over one square of chocolate. The suspect says it was a clean cut. We have crumbs. Follow @browniebooclub for the first drop.",
+    concept: "The mystery of missing food in a shared fridge becomes a whodunit about the protein brownie corner everybody wanted.",
+    caption: "A full interrogation over one corner of a protein brownie. The suspect’s only defence is that the protein looked like dessert. Follow @browniebooclub for the first drop.",
     frames: [
       { heading: "The Last Corner", line: "One fridge. Three flatmates. No witnesses.", alt: "A dark film poster for The Last Corner, illustrated with a rich brownie broken in half. One fridge. Three flatmates. No witnesses." },
       { heading: "The evidence", line: "One empty tin. Two suspiciously clean spoons.", alt: "A fictional thriller poster shows traces of chocolate with the evidence, one empty tin and two suspiciously clean spoons." },
-      { heading: "The culprit?", line: "I did it. I’d do it again.", alt: "A final brownie thriller poster shows Boo confessing to taking the corner. I did it. I’d do it again." },
+      { heading: "The culprit?", line: "I did it for the protein. I’d do it again.", alt: "A final brownie thriller poster shows Boo confessing to taking the corner. I did it for the protein. I’d do it again." },
     ],
   },
   {
@@ -33,10 +34,10 @@ export const secondCollection: {
     layout: "game",
     name: "Bengaluru Speedrun",
     type: "Arcade select screen",
-    concept: "The group-chat ETA stretches in traffic. The brownie is the one part of the trip you can finish on your own schedule.",
-    caption: "The map says five minutes. It has been five minutes for an entire podcast episode. At least the brownie has a finish line. Follow @browniebooclub for the first drop.",
+    concept: "The group-chat ETA stretches in traffic. Boo puts a protein brownie on the mode-select screen while the ETA is still doing laps.",
+    caption: "The map says five minutes. It has been five minutes for an entire podcast episode. I can finish a protein brownie before that map updates. Follow @browniebooclub for the first drop.",
     frames: [
-      { heading: "Bengaluru Speedrun", line: "ETA · 5 min. Still 5 min.", alt: "A plum-and-pink arcade game menu for Bengaluru traffic. The car's ETA stays five minutes while brownie mode is ready." },
+      { heading: "Bengaluru Speedrun", line: "ETA · 5 min. Still 5 min.", alt: "A plum-and-pink arcade game menu for Bengaluru traffic. The car's ETA stays five minutes while protein brownie mode is ready." },
     ],
   },
   {
@@ -44,10 +45,10 @@ export const secondCollection: {
     layout: "news",
     name: "The OTP Afterparty",
     type: "Satirical front page",
-    concept: "A verification code arrives after its session expires. A mock breaking story gives the time spent waiting to a brownie instead.",
-    caption: "Your code is valid for 30 seconds. It spent all 30 on the way here. Brownie Boo would like to thank the loading screen for the snack break.",
+    concept: "A verification code arrives after its session expires. A breaking story gives the time spent waiting to a fudgy protein brownie.",
+    caption: "Your code is valid for 30 seconds. It spent all 30 on the way here. Brownie Boo would like to thank the loading screen for the protein break.",
     frames: [
-      { heading: "OTP arrives after session expires", line: "Local snacker finishes brownie while portal says to please wait.", alt: "A pink satirical newspaper with the headline OTP arrives after session expires. Below, Boo finishes a brownie while the portal says to please wait." },
+      { heading: "OTP arrives after session expires", line: "Local snacker takes a protein break while the portal loads.", alt: "A pink satirical newspaper with the headline OTP arrives after session expires. Below, Boo takes a protein break while the portal loads." },
     ],
   },
   {
@@ -55,12 +56,12 @@ export const secondCollection: {
     layout: "comic",
     name: "The parcel at the gate",
     type: "Three-panel comic",
-    concept: "The endless approval messages from a housing society end when the resident identifies the delivery as a box of brownies.",
-    caption: "Three approvals, one intercom call, and a surprisingly urgent lift ride. Some parcels simply deserve a personal escort. First-batch updates in bio.",
+    concept: "The endless approval messages from a housing society end when the resident identifies the delivery as a box of protein brownies.",
+    caption: "Three approvals, one intercom call, and a surprisingly urgent lift ride. A box of protein brownies deserves a personal escort. First-batch updates in bio.",
     frames: [
       { heading: "Parcel at the gate.", line: "Can you approve it in the app?", alt: "Comic panel one. Boo is interrupted by a housing society gate message asking for approval of a parcel." },
       { heading: "What’s in the box?", line: "It says Brownie Boo on the label.", alt: "Comic panel two. The gate attendant reports that the box says Brownie Boo." },
-      { heading: "I’ll come down.", line: "Tell the lift this is personal.", alt: "Comic panel three. Boo rushes downstairs to personally collect the brownie parcel." },
+      { heading: "I’ll come down.", line: "My protein is downstairs.", alt: "Comic panel three. Boo rushes downstairs to personally collect the protein brownie parcel." },
     ],
   },
 ];
@@ -70,8 +71,9 @@ type Campaign = (typeof secondCollection)[number];
 function Art({ campaign, index }: { campaign: Campaign; index: number }) {
   const { layout, frames, slug } = campaign;
   const { heading, line, alt } = frames[index];
+  const final = index === frames.length - 1;
   return (
-    <div className={s.art} data-second-export={slideUrl(slug, index)} role="img" aria-label={alt}>
+    <div className={s.art} data-second-export={slideUrl(slug, index)} role="img" aria-label={final ? `${alt} ${targetAlt}` : alt}>
       <div className={s[layout]} data-frame={index + 1} aria-hidden="true">
         {layout === "film" && (
           <>
@@ -79,7 +81,7 @@ function Art({ campaign, index }: { campaign: Campaign; index: number }) {
             <small>Boo Pictures presents</small>
             {index === 2 && <Boo className={s.filmSuspect} expression="smirk" />}
             <div className={s.filmTitle}><strong>{heading}</strong><p>{line}</p></div>
-            <div className={s.filmCredit}><Wordmark /><span>A Brownie Boo! production</span><b>ACT {index + 1} / 3</b></div>
+            <div className={s.filmCredit}><Wordmark />{final ? <ProteinTarget poster /> : <><span>A Brownie Boo! production</span><b>ACT {index + 1} / 3</b></>}</div>
           </>
         )}
         {layout === "game" && (
@@ -87,8 +89,8 @@ function Art({ campaign, index }: { campaign: Campaign; index: number }) {
             <div className={s.gameTop}><span>⏵ CITY MODE</span><span>1 PLAYER</span></div>
             <strong>{heading}</strong>
             <div className={s.gameRoad}><div /><div /><div /><Boo expression="cheeky" /></div>
-            <div className={s.gameMenu}><span>00 / Car</span><del>{line}</del><span>01 / Brownie break</span><b>► READY</b></div>
-            <div className={s.gameBottom}>BROWNIE BOO!<span>@BROWNIEBOOCLUB</span></div>
+            <div className={s.gameMenu}><span>00 / Car</span><del>{line}</del><span>01 / Protein break</span><b>► READY</b></div>
+            <div className={s.gameBottom}><span>BROWNIE BOO!</span><ProteinTarget poster /></div>
           </>
         )}
         {layout === "news" && (
@@ -99,7 +101,7 @@ function Art({ campaign, index }: { campaign: Campaign; index: number }) {
               <div><p>{line}</p><span>“Please try again later,” said the portal, again.</span><Wordmark /></div>
               <Boo expression="sleepy" />
             </div>
-            <footer>TECH DESK <span>@browniebooclub</span></footer>
+            <footer><span>TECH DESK</span><ProteinTarget poster /></footer>
           </>
         )}
         {layout === "comic" && (
@@ -109,7 +111,7 @@ function Art({ campaign, index }: { campaign: Campaign; index: number }) {
               <div className={s.speech}><strong>{heading}</strong><p>{line}</p></div>
               {index === 1 ? <img src="/art/drop-1120.webp" alt="" loading="lazy" /> : <Boo expression={index === 0 ? "suspicious" : "gasp"} />}
             </div>
-            <div className={s.comicBottom}><Wordmark /><span>@browniebooclub</span></div>
+            <div className={s.comicBottom}><Wordmark />{final ? <ProteinTarget poster /> : <span>@browniebooclub</span>}</div>
           </>
         )}
       </div>
@@ -135,7 +137,7 @@ export function SecondCollection() {
                 <p>{concept}</p>
                 <details>
                   <summary>Caption{frames.length > 1 && " & slide files"}</summary>
-                  <p>{caption}</p>
+                  <p>{caption} {targetCaption}</p>
                   {frames.length > 1 && <ul>{frames.map((frame, index) => (
                     <li key={frame.heading}><a href={slideUrl(slug, index)} download>Slide {index + 1}</a></li>
                   ))}</ul>}

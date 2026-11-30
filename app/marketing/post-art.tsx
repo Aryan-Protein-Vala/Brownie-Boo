@@ -1,4 +1,5 @@
 import { Boo, Wordmark } from "../../components/art";
+import { ProteinTarget, targetAlt } from "./protein-target";
 import { campaigns, slideUrl } from "./campaigns";
 import styles from "./marketing.module.css";
 
@@ -27,7 +28,7 @@ export function PostArt({
       data-final={final}
       data-export={featured ? undefined : slideUrl(campaign.slug, index)}
       role="img"
-      aria-label={campaign.alt[index]}
+      aria-label={final ? `${campaign.alt[index]} ${targetAlt}` : campaign.alt[index]}
     >
       <div className={styles.sheet} aria-hidden="true">
         {photo && (
@@ -58,7 +59,7 @@ export function PostArt({
         </div>
         <div className={styles.artBottom}>
           <Wordmark />
-          <span>@browniebooclub</span>
+          {final ? <ProteinTarget poster /> : <span>@browniebooclub</span>}
         </div>
       </div>
     </div>

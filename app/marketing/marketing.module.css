@@ -56,7 +56,7 @@
 
 .intro {
   max-width: 28rem;
-  margin-top: 1.9rem;
+  margin-top: 1rem;
   font-size: clamp(1.07rem, 1.42vw, 1.3rem);
 }
 
@@ -633,6 +633,10 @@
   font-size: 12.65cqw;
 }
 
+.art[data-theme="paneer-audit"][data-final="true"] .artHeadline {
+  font-size: 11.6cqw;
+}
+
 .art[data-theme="paneer-audit"] .prop {
   border-block-end: .5cqw dashed #7a325a;
   transform: rotate(4deg);
@@ -640,6 +644,10 @@
 
 .art[data-theme="mumbai-local"] .artHeadline {
   font-size: 11.2cqw;
+}
+
+.art[data-theme="mumbai-local"] .artHeadline em {
+  font-size: .94em;
 }
 
 .art[data-theme="mumbai-local"] .artPhoto {

@@ -42,7 +42,8 @@
 .filmTitle strong { display:block; font:italic 24cqw/.76 Instrument, Georgia, serif; letter-spacing:-.045em; text-wrap:balance; }
 .filmTitle p { margin-top:4cqw; font-size:4.1cqw; font-weight:680; }
 .filmCredit { display:grid; grid-template-columns:15cqw 1fr auto; align-items:center; gap:2cqw; border-top:.22cqw solid #fcb7db8a; padding-top:3cqw; font-size:2.75cqw; font-weight:800; text-transform:uppercase; letter-spacing:.035em; }
-.filmCredit :global(.wordmark) { width:100%; }
+.film[data-frame="3"] .filmCredit { display:flex; justify-content:space-between; }
+.filmCredit :global(.wordmark) { width:15cqw; }
 
 /* The game is composed like a road and a selection menu. */
 .game { background:#281124; color:#ffe6f3; padding:5cqw; font-family:ui-monospace, monospace; background-image:repeating-linear-gradient(transparent 0 1.5cqw,#f7bcdf10 1.5cqw 1.7cqw); }
@@ -55,7 +56,7 @@
 .gameRoad svg { position:absolute; width:42%; left:19%; bottom:1%; filter:drop-shadow(0 .6cqw #ffe1f1); transform:rotate(-12deg); }
 .gameMenu { display:grid; grid-template-columns:1fr auto; font-size:3.36cqw; font-weight:700; gap:2.5cqw 1cqw; padding:3.7cqw 2.7cqw; border:.6cqw solid #d993c5; background:#35152c; }
 .gameMenu b { color:#f8bbd8; }
-.gameBottom { margin-top:3cqw; font-size:2.67cqw; }
+.gameBottom { align-items:end; margin-top:3cqw; font-size:2.67cqw; }
 
 /* The newspaper uses a masthead, an oversized display headline and columns. */
 .news { color:#340e26; --mark-brownie:#340e26; --mark-boo:#9b2b64; background:#f9dce8; padding:6cqw; }
@@ -69,7 +70,7 @@
 .newsStory span { font-size:3.25cqw; line-height:1.1; }
 .newsStory :global(.wordmark) { width:15cqw; margin-top:auto; }
 .newsStory > svg { align-self:center; width:100%; transform:rotate(-12deg); }
-.news footer { display:flex; justify-content:space-between; padding-top:2cqw; }
+.news footer { display:flex; align-items:end; justify-content:space-between; padding-top:2cqw; }
 
 /* Square comic panels and speech bubbles recall a printed strip. */
 .comic { background:#f7acd0; padding:5cqw; color:#38102c; --mark-brownie:#38102c; --mark-boo:#8e285b; }
